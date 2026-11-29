@@ -5,6 +5,7 @@ display_order: 8
 short_venue: "MANUSCRIPT"
 status: "Under review"
 project_name: CoWeave
+author_line: "<strong>Haoyang Wu</strong> · Co-first author"
 title: 'CoWeave: Identity-Specific Context Reasoning for Persistent Multi-Camera Tracking'
 summary: CoWeave links people across cameras when group context supports several plausible identity assignments.
   It scores competing assignments with identity-specific evidence and spends a shared retrieval budget on

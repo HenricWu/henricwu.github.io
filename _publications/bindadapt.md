@@ -5,6 +5,7 @@ display_order: 7
 short_venue: "MANUSCRIPT"
 status: "Under review"
 project_name: BindAdapt
+author_line: "<strong>Haoyang Wu</strong> · Co-first author"
 title: 'BindAdapt: Joint Camera–Computation Scheduling for Persistent Target Identity in PTZ Tracking'
 summary: BindAdapt addresses identity switches when a PTZ tracker must act before verification results arrive. A
   provenance graph tracks cues that share a source, and an identity-response model predicts when evidence will
