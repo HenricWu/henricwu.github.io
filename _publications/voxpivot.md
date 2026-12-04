@@ -21,6 +21,9 @@ figure_label: Fig. 2
 figure_caption: Online camera selection from the observed prefix and offline paired-view replay for training labels
   and evaluation. Example frames from MEAD.
 demo_url: /assets/academic/demos/voxpivot.mp4
+paperurl: "https://arxiv.org/abs/2612.04187"
+paper_label: "arXiv"
+paper_action_label: "View on arXiv"
 permalink: /publication/voxpivot
 ---
 

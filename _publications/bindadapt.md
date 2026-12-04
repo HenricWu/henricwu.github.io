@@ -22,6 +22,9 @@ figure_label: Fig. 2
 figure_caption: From shared cue provenance and predicted identity responses to joint camera and verification scheduling.
   Example frames from DanceTrack.
 demo_url: /assets/academic/demos/bindadapt.mp4
+paperurl: "https://arxiv.org/abs/2611.38995"
+paper_label: "arXiv"
+paper_action_label: "View on arXiv"
 permalink: /publication/bindadapt
 ---
 

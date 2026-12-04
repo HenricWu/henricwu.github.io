@@ -22,6 +22,9 @@ figure_label: Fig. 2
 figure_caption: Identity-specific evidence, candidate decisions, shared retrieval, and memory revision at a cross-camera
   arrival. Example frames from MTMMC.
 demo_url: /assets/academic/demos/coweave.mp4
+paperurl: "https://arxiv.org/abs/2611.38993"
+paper_label: "arXiv"
+paper_action_label: "View on arXiv"
 permalink: /publication/coweave
 ---
 
