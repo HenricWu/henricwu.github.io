@@ -13,3 +13,7 @@ These research images are not covered by the template's software license. Publis
 - Source: author-provided revision manuscript, `Elsarticle (11)(1).pdf`, PDF page 8 (printed page 7), created 2026-08-16.
 - Asset: `vogue.png`, 1932 × 1029 px, rendered directly from the figure region with Poppler; surrounding page text and whitespace excluded, figure content unchanged.
 - Caption identifies the revision manuscript as the source; no publisher license or final published-figure claim is asserted.
+
+## E2Det
+
+- Figure: Fig. 3, architecture overview. Rendered without altering the content of the figure from the authors' accepted manuscript. [Published article](https://doi.org/10.1109/TAES.2026.3759932).
