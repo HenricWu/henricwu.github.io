@@ -8,16 +8,13 @@ redirect_from:
   - /about/
   - /about.html
 ---
+<div class="hero-scene">
 <section class="hero wrap" aria-labelledby="hero-title">
-  <div class="hero-copy">
+  <div class="hero-copy hero-intro">
     <p class="eyebrow hero-eyebrow"><span class="small-rule"></span> Ph.D. student · HUST</p>
     <h1 id="hero-title">Haoyang Wu<span class="blue">.</span></h1>
     <p class="hero-name-zh" lang="zh-CN">吴昊阳</p>
     <p class="hero-statement">Towards continuous<br><em>visual intelligence.</em></p>
-    <p class="hero-description">I study how machines track, remember, and reason about a changing world — with a focus on multi-object tracking, persistent perception, and multimodal reasoning.</p>
-    <div class="hero-actions"><a class="button button-primary" href="#publications">Explore my research <span aria-hidden="true">↗</span></a><a class="text-link" href="mailto:haoyangwu@hust.edu.cn">Let's connect <span aria-hidden="true">↗</span></a></div>
-    <div class="profile-links" aria-label="Academic profiles"><a href="https://github.com/HenricWu" target="_blank" rel="noopener noreferrer">GitHub ↗</a><span aria-hidden="true">/</span><a href="https://orcid.org/0009-0009-5828-7183" target="_blank" rel="noopener noreferrer">ORCID ↗</a><span aria-hidden="true">/</span><a href="mailto:haoyangwu@hust.edu.cn">Email ↗</a><button class="like-button" id="homepage-like" type="button" aria-label="Like this homepage" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg><span class="like-label">Like</span><span class="like-count" aria-label="Total likes">—</span></button></div>
-    <p class="engagement-message" id="like-message" role="status" aria-live="polite"></p>
   </div>
   <figure class="portrait-block">
     <div class="portrait-frame photo-gallery" role="region" aria-roledescription="carousel" aria-label="Photo album">
@@ -41,9 +38,35 @@ redirect_from:
         <button type="button" class="photo-play" aria-label="Pause photo slideshow">Pause</button>
       </div>
     </div>
+    <svg class="portrait-trace" viewBox="0 0 530 380" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="trace-alternate" d="M7 170 Q68 85 138 116 T337 104 T526 44"/>
+      <path class="trace-contour" d="M12 282 C8 127 130 29 257 50 S462 91 516 8"/>
+      <path class="trace-contour" d="M7 262 C18 110 140 20 266 41 S465 78 510 4"/>
+      <path class="trace-route" id="identity-path" pathLength="100" d="M22 350 C87 304 36 236 82 140 S192 35 275 57 S416 24 493 22"/>
+      <g class="trace-samples">
+        <circle cx="22" cy="350" r="3.5"/><circle cx="82" cy="140" r="4.5"/><circle cx="275" cy="57" r="4"/>
+      </g>
+      <g class="trace-target" transform="translate(493 22)">
+        <path d="M-16 -7v-9h9m14 0h9v9m0 14v9h-9m-14 0h-9v-9"/>
+        <path class="trace-axis" d="M-24 0h48M0 -21v42"/>
+        <circle r="4"/>
+      </g>
+      <g class="trace-probe" visibility="hidden">
+        <circle class="probe-halo" r="13"/><circle r="5"/>
+      </g>
+    </svg>
+    <span class="trace-position" aria-hidden="true">X 493 &nbsp; Y 022</span>
+    <span class="frame-index" aria-hidden="true">01 / 05</span>
     <figcaption><span class="portrait-caption-title">Looking closer. Thinking further.</span><span>Wuhan, China <span aria-hidden="true">↗</span></span></figcaption>
   </figure>
+  <div class="hero-copy hero-details">
+    <p class="hero-description">I study how machines track, remember, and reason about a changing world — with a focus on multi-object tracking, persistent perception, and multimodal reasoning.</p>
+    <div class="hero-actions"><a class="button button-primary" href="#publications">Explore my research <span aria-hidden="true">↗</span></a><a class="text-link" href="mailto:haoyangwu@hust.edu.cn">Let's connect <span aria-hidden="true">↗</span></a></div>
+    <div class="profile-links" aria-label="Academic profiles"><a href="https://github.com/HenricWu" target="_blank" rel="noopener noreferrer">GitHub ↗</a><span aria-hidden="true">/</span><a href="https://orcid.org/0009-0009-5828-7183" target="_blank" rel="noopener noreferrer">ORCID ↗</a><span aria-hidden="true">/</span><a href="mailto:haoyangwu@hust.edu.cn">Email ↗</a><button class="like-button" id="homepage-like" type="button" aria-label="Like this homepage" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg><span class="like-label">Like</span><span class="like-count" aria-label="Total likes">—</span></button></div>
+    <p class="engagement-message" id="like-message" role="status" aria-live="polite"></p>
+  </div>
 </section>
+</div>
 <div class="affiliation-strip wrap"><span class="affiliation-label">CURRENTLY AT</span><p>Huazhong University of Science and Technology<span>School of Artificial Intelligence and Automation · ISE-CV</span></p><span class="affiliation-mark" aria-hidden="true">HUST</span></div>
 <section class="section wrap about-section" id="about" aria-labelledby="about-title">
   <div class="section-label"><span>01 / ABOUT</span><h2 id="about-title">A little<br>background.</h2></div>

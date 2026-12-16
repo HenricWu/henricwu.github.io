@@ -1,109 +1,315 @@
 (() => {
-  const browser = document.querySelector('.publication-browser');
-  if (!browser) return;
-  const reel = browser.querySelector('.paper-reel');
-  const track = browser.querySelector('.paper-reel-track');
-  const group = browser.querySelector('.paper-reel-group');
-  const disclosure = browser.querySelector('.publication-disclosure');
-  const summary = disclosure.querySelector('summary');
-  const play = browser.querySelector('.paper-reel-play');
-  const collapse = browser.querySelector('.publication-collapse');
-  const rows = [...browser.querySelectorAll('.publication-row')];
-  const motionLabel = play.querySelector('.paper-motion-label');
+  const root = document.querySelector('.publication-browser');
+  if (!root) return;
+  const reel = root.querySelector('.paper-reel');
+  const slides = [...reel.querySelectorAll('.paper-slide')];
+  const toolbar = root.querySelector('.paper-toolbar');
+  const previous = toolbar.querySelector('.paper-prev');
+  const next = toolbar.querySelector('.paper-next');
+  const meter = toolbar.querySelector('.paper-meter');
+  const counter = toolbar.querySelector('.paper-counter strong');
+  const announcement = root.querySelector('.reel-announcement');
+  const disclosure = root.querySelector('.publication-disclosure');
+  const collapse = root.querySelector('.publication-collapse');
+  const viewer = root.querySelector('.figure-viewer');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let playing = !reduced.matches, visible = false, hovered = false;
-  let frame = 0, lastTime = 0, position = 0, groupWidth = 0;
-  let selected = null;
 
-  // One extra copy makes the rightward loop seamless. Only the original links
-  // participate in keyboard navigation and the accessibility tree.
-  const copy = group.cloneNode(true);
-  copy.setAttribute('aria-hidden', 'true');
-  copy.querySelectorAll('a').forEach(link => link.tabIndex = -1);
-  track.append(copy);
-  play.hidden = false;
-  collapse.hidden = false;
-  const canAnimate = () => playing && visible && !hovered && !document.hidden && !disclosure.open && groupWidth > 0;
-  const tick = time => {
-    if (!canAnimate()) { frame = 0; return; }
+  const shell = root.querySelector('.paper-reel-shell');
+  const entry = shell.querySelector('.reel-entry');
+  const exit = shell.querySelector('.reel-exit');
+  const play = toolbar.querySelector('.strip-play');
+  const hint = toolbar.querySelector('.paper-hint');
+  const count = slides.length, split = Math.floor(count/2);
+  const speed = 26; // CSS pixels per second, matching the published filmstrip.
+  const format = n => String(n).padStart(2,'0');
+  let head = 0, stride = 0, width = 0, cardWidth = 0, limit = 0;
+  let playing = true, visible = false, holding = false, loopReady = false;
+  let animation = 0, lastTime = 0, position = 0, announced;
+  const enabled = () => playing && loopReady && !reduced.matches;
+
+  // Move each half to the end once it has cleared the left edge. Compensate
+  // for its width in the same frame, keeping one copy of each link in the DOM.
+  slides.slice(split).forEach(card => card.classList.add('loop-tail'));
+  function setHead(index) {
+    head = index;
+    reel.classList.toggle('is-shifted', head !== 0);
+  }
+  // Preserve the view when returning native scrolling to the 1…10 order.
+  // While both ends are visible, wait until the gesture clears the seam.
+  function restoreOrder() {
+    if (!head) return;
+    const x = reel.scrollLeft - (count-head)*stride;
+    const left = x < -1 ? x + count*stride : Math.max(0,x);
+    if (left > limit+1) return;
+    setHead(0);
+    reel.scrollLeft = left;
+  }
+  function tick(time) {
     if (lastTime) {
-      position -= Math.min(time - lastTime, 50) * .026;
-      if (position <= 0) position += groupWidth;
+      position += Math.min(time-lastTime,50)*speed/1000;
+      const span = (head ? count-split : split)*stride;
+      if (position >= span) {
+        position -= span;
+        setHead(head ? 0 : split);
+      }
       reel.scrollLeft = position;
     }
     lastTime = time;
-    frame = requestAnimationFrame(tick);
-  };
-  const sync = () => {
-    cancelAnimationFrame(frame); frame = 0; lastTime = 0;
-    motionLabel.textContent = playing ? 'Pause motion' : 'Play motion';
-    play.setAttribute('aria-pressed', String(!playing));
-    play.setAttribute('aria-label', playing ? 'Pause paper carousel' : 'Play paper carousel');
-    if (canAnimate()) { position = reel.scrollLeft; frame = requestAnimationFrame(tick); }
-  };
-  const pause = () => { playing = false; sync(); };
-  const measure = () => {
-    const oldWidth = groupWidth;
-    groupWidth = copy.offsetLeft - group.offsetLeft;
-    if (!oldWidth) position = reduced.matches ? 0 : groupWidth;
-    else position = reel.scrollLeft / oldWidth * groupWidth;
-    reel.scrollLeft = position;
+    animation = requestAnimationFrame(tick);
+  }
+  function sync() {
+    const active = enabled();
+    const running = active && visible && !holding && !document.hidden && !viewer.open && !disclosure.open;
+    shell.classList.toggle('is-gliding',running);
+    play.hidden = !loopReady || reduced.matches;
+    play.classList.toggle('is-playing',active);
+    play.querySelector('span').textContent = active ? 'Pause' : 'Play';
+    play.setAttribute('aria-label',(active ? 'Pause' : 'Play')+' paper carousel');
+    hint.textContent = active ? 'Click a card to pause' : 'Scroll to browse';
+    if (!running) {
+      cancelAnimationFrame(animation);
+      animation = lastTime = 0;
+    } else if (!animation) {
+      reel.classList.add('is-free');
+      position = reel.scrollLeft;
+      animation = requestAnimationFrame(tick);
+    }
+  }
+
+  // Moving light follows the cards, including across the wrap. Peak intensity
+  // occurs when the gap between successive cards passes the edge.
+  function lightEdge(edge, distance, direction) {
+    const angle = 2*Math.PI*(distance + (stride-cardWidth)/2)/stride;
+    const glow = ((1+Math.cos(angle))/2)**6;
+    edge.style.setProperty('--glow',(.52 + .48*glow).toFixed(3));
+    edge.style.setProperty('--sweep',(126 + direction*104*Math.sin(2*angle)).toFixed(1)+'%');
+  }
+  function update() {
+    if (!stride) return;
+    const x = Math.max(0,Math.min(limit,reel.scrollLeft));
+    if (animation) {
+      lightEdge(entry,x+width,1);
+      lightEdge(exit,x,-1);
+    }
+    const offset = (head + x/stride) % count;
+    const shown = Math.max(1,Math.floor((width+stride-cardWidth)/stride));
+    const first = Math.round(offset + (width-cardWidth-(shown-1)*stride)/(2*stride)) % count;
+    const last = (first+shown-1) % count;
+    const separator = first > last ? ', ' : '–';
+    const range = format(first+1) + (first === last ? '' : separator+format(last+1));
+    meter.style.setProperty('--position',100*offset/count+'%');
+    if (counter.textContent === range) return;
+    counter.textContent = range;
+    clearTimeout(announced);
+    if (enabled()) return;
+    announced = setTimeout(() => {
+      const names = [slides[first]];
+      if (first !== last) names.push(slides[last]);
+      announcement.textContent = names.map(card => card.getAttribute('aria-label')).join(', ');
+    },180);
+  }
+  function measure() {
+    if (!reel.clientWidth || count < 2) return;
+    const oldStride = stride;
+    width = reel.clientWidth;
+    limit = reel.scrollWidth-width;
+    const start = slides[head].getBoundingClientRect();
+    cardWidth = start.width;
+    stride = slides[head+1].getBoundingClientRect().left-start.left;
+    loopReady = split*stride >= width + stride-cardWidth;
+    if (oldStride && oldStride !== stride) {
+      position = Math.min(limit,position/oldStride*stride);
+      if (animation) reel.scrollLeft = position;
+    }
+    meter.style.setProperty('--portion',100*width/(stride*count)+'%');
+    toolbar.hidden = limit <= 1;
+    root.classList.add('strip-ready');
     sync();
-  };
+    update();
+  }
+  function pause() {
+    if (!playing) return;
+    playing = false;
+    sync();
+  }
   play.addEventListener('click', () => {
     playing = !playing;
     if (playing) disclosure.open = false;
     sync();
   });
-  reel.addEventListener('mouseenter', () => { hovered = true; sync(); });
-  reel.addEventListener('mouseleave', () => { hovered = false; sync(); });
-  reel.addEventListener('pointerdown', pause, {passive: true});
-  reel.addEventListener('wheel', pause, {passive: true});
-  reel.addEventListener('focusin', pause);
-  reel.addEventListener('keydown', event => {
-    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-    event.preventDefault(); pause();
-    reel.scrollBy({left: (event.key === 'ArrowRight' ? 1 : -1) * 290, behavior: reduced.matches ? 'instant' : 'smooth'});
+
+  // Freeze under a pressed pointer. A vertical pan releases the hold without
+  // cancelling playback. Only a click or deliberate horizontal input pauses.
+  reel.addEventListener('pointerdown',() => {
+    holding = true;
+    sync();
+  },{passive:true});
+  function release() {
+    if (!holding) return;
+    holding = false;
+    sync();
+  }
+  window.addEventListener('pointerup',release,{passive:true});
+  window.addEventListener('pointercancel',release,{passive:true});
+  window.addEventListener('blur',release);
+  function manualScroll() {
+    pause();
+    restoreOrder();
+    reel.classList.remove('is-free');
+  }
+  reel.addEventListener('scrollend',() => {
+    if (!enabled() && !reel.classList.contains('is-free')) restoreOrder();
   });
-  reel.addEventListener('click', event => {
-    const card = event.target.closest('a[data-paper-target]');
-    if (!card || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    const target = document.getElementById(card.dataset.paperTarget);
-    if (!target) return;
-    event.preventDefault(); pause();
-    selected?.classList.remove('is-selected');
-    selected = target;
-    selected.classList.add('is-selected', 'is-revealed');
-    rows.forEach(row => { row.hidden = row !== selected; });
-    const name = card.querySelector('strong').textContent;
-    summary.querySelector('.when-closed').textContent = `Explore ${name}`;
-    summary.querySelector('.when-open').textContent = `Collapse ${name}`;
-    collapse.firstChild.textContent = 'Collapse paper ';
-    browser.querySelectorAll('[data-paper-target]').forEach(link => {
-      link.classList.toggle('is-active', link.dataset.paperTarget === selected.id);
-    });
-    disclosure.open = true;
-    requestAnimationFrame(() => {
-      target.querySelector('h3 a')?.focus({preventScroll: true});
-      target.scrollIntoView({behavior: reduced.matches ? 'instant' : 'smooth', block: 'center'});
-    });
+  let touch;
+  reel.addEventListener('touchstart',event => {
+    touch = event.touches.length === 1 ? event.touches[0] : null;
+  },{passive:true});
+  reel.addEventListener('touchmove',event => {
+    if (!touch || event.touches.length !== 1) return;
+    const dx = Math.abs(event.touches[0].clientX-touch.clientX);
+    const dy = Math.abs(event.touches[0].clientY-touch.clientY);
+    if (Math.max(dx,dy) < 10) return;
+    if (dx > dy) manualScroll();
+    touch = null;
+  },{passive:true});
+  // Trackpads often report small lateral deltas throughout a vertical swipe.
+  let wheelX = 0, lastWheel = 0;
+  reel.addEventListener('wheel',event => {
+    if (event.ctrlKey) return;
+    if (event.timeStamp-lastWheel > 160) wheelX = 0;
+    lastWheel = event.timeStamp;
+    const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+    const dy = event.shiftKey ? 0 : event.deltaY;
+    if (Math.abs(dx) <= Math.abs(dy)) { wheelX = 0; return; }
+    wheelX += dx;
+    if (Math.abs(wheelX) >= (event.deltaMode ? 1 : 10)) manualScroll();
+  },{passive:true});
+  reel.addEventListener('click',event => {
+    const card = event.target.closest('.paper-slide');
+    pause();
+    if (!card || event.target.closest('a,button')) return;
+    const x = reel.scrollLeft;
+    if (card.offsetLeft < x-1 || card.offsetLeft+card.offsetWidth > x+reel.clientWidth+1) {
+      reel.scrollTo({left:card.offsetLeft,behavior:'instant'});
+    }
   });
-  disclosure.addEventListener('toggle', sync);
+  shell.addEventListener('focusin',event => {
+    if (!play.contains(event.target) && event.target.matches(':focus-visible')) pause();
+  });
+  disclosure.addEventListener('toggle',() => { if (disclosure.open) pause(); });
+  document.addEventListener('visibilitychange',sync);
+  reduced.addEventListener('change',sync);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(reel);
+  } else visible = true;
+
+  function move(key) {
+    manualScroll();
+    let x = reel.scrollLeft;
+    const edge = key === 'Home' || key === 'End';
+    if (edge) {
+      setHead(0);
+      x = key === 'Home' ? 0 : limit;
+    } else {
+      const forward = key === 'ArrowRight';
+      if (loopReady && (forward ? x >= limit-1 : x <= 1)) {
+        x += (forward ? -(head ? count-split : split) : (head || count-split))*stride;
+        setHead(head ? 0 : split);
+        reel.scrollLeft = x;
+      }
+      x = (forward ? Math.floor((x+1)/stride)+1 : Math.ceil((x-1)/stride)-1)*stride;
+    }
+    reel.scrollTo({left:x,behavior:reduced.matches || edge ? 'instant' : 'smooth'});
+    update();
+  }
+  previous.addEventListener('click', () => move('ArrowLeft'));
+  next.addEventListener('click', () => move('ArrowRight'));
+  shell.addEventListener('keydown',event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    if (event.target.closest('.paper-slide')) reel.focus({preventScroll:true});
+    move(event.key);
+  });
+  reel.addEventListener('scroll',update,{passive:true});
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(reel);
+  else window.addEventListener('resize',measure);
+  measure();
+
+  // Each title goes directly to its permanent article. The disclosure is an
+  // independent, complete reading list, also available without JavaScript.
+  const summary = disclosure.querySelector('summary');
+  collapse.hidden = false;
   collapse.addEventListener('click', () => {
     disclosure.open = false;
-    summary.focus({preventScroll: true});
-    summary.scrollIntoView({behavior: reduced.matches ? 'instant' : 'smooth', block: 'center'});
+    summary.focus({preventScroll:true});
+    summary.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'center'});
   });
-  document.addEventListener('visibilitychange', sync);
-  reduced.addEventListener('change', () => { if (reduced.matches) pause(); });
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(entries => { visible = entries[0].isIntersecting; sync(); }, {threshold: .1}).observe(reel);
-  } else { visible = true; }
-  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(group);
-  else window.addEventListener('resize', measure);
-  measure();
-  // Printed copies include the full research list even when the screen is compact.
   let wasOpen = false;
-  addEventListener('beforeprint', () => { wasOpen = disclosure.open; disclosure.open = true; sync(); });
-  addEventListener('afterprint', () => { disclosure.open = wasOpen; sync(); });
+  addEventListener('beforeprint', () => { wasOpen = disclosure.open; disclosure.open = true; });
+  addEventListener('afterprint', () => { disclosure.open = wasOpen; });
+
+  // The dialog always opens the uncropped original. Without dialog support
+  // the explicit Original link still opens the same file.
+  if (typeof viewer.showModal !== 'function') return;
+  const pan = viewer.querySelector('.viewer-pan');
+  const [minus,fit,plus,close] = viewer.querySelectorAll('button');
+  const original = viewer.querySelector('a');
+  let image, scale = 1, origin;
+  function zoom(next) {
+    if (!image) return;
+    const w = pan.clientWidth, h = pan.clientHeight;
+    const base = Math.min(w, h * image.getAttribute('width') / image.getAttribute('height'));
+    const x = (pan.scrollLeft + w/2) / Math.max(w, image.clientWidth);
+    const y = (pan.scrollTop + h/2) / Math.max(h, image.clientHeight);
+    scale = Math.min(8, Math.max(1,next));
+    image.style.width = base * scale + 'px';
+    pan.scrollLeft = image.clientWidth*x-w/2;
+    pan.scrollTop = image.clientHeight*y-h/2;
+    minus.disabled = scale === 1;
+    plus.disabled = scale === 8;
+  }
+  reel.querySelectorAll('.paper-zoom').forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click',() => {
+      pause();
+      const plate = button.closest('figure');
+      image = plate.querySelector('img').cloneNode();
+      image.loading = 'eager';
+      image.draggable = false;
+      pan.replaceChildren(image);
+      original.href = plate.querySelector('.paper-original').href;
+      viewer.querySelector('strong').textContent = plate.closest('article').dataset.name;
+      viewer.showModal();
+      zoom(1);
+      close.focus({preventScroll:true});
+    });
+  });
+  pan.addEventListener('dblclick', () => zoom(scale > 1 ? 1 : 2));
+  minus.addEventListener('click', () => zoom(scale/2));
+  plus.addEventListener('click', () => zoom(scale*2));
+  fit.addEventListener('click', () => zoom(1));
+  close.addEventListener('click', () => viewer.close());
+  viewer.addEventListener('close', () => { image=null; pan.replaceChildren(); });
+  viewer.addEventListener('keydown',event => {
+    if (event.ctrlKey || event.metaKey) return;
+    if (event.key === '+' || event.key === '=') zoom(scale*2);
+    if (event.key === '-') zoom(scale/2);
+    if (event.key === '0') zoom(1);
+  });
+  window.addEventListener('resize', () => { if (viewer.open) zoom(scale); });
+  pan.addEventListener('pointerdown',event => {
+    if (event.pointerType !== 'mouse') return;
+    origin = [event.clientX+pan.scrollLeft,event.clientY+pan.scrollTop];
+    pan.setPointerCapture(event.pointerId);
+  });
+  pan.addEventListener('pointermove',event => {
+    if (!origin) return;
+    pan.scrollLeft = origin[0]-event.clientX;
+    pan.scrollTop = origin[1]-event.clientY;
+  });
+  pan.addEventListener('lostpointercapture',()=>{ origin=null; });
 })();

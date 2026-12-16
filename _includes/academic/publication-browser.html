@@ -1,20 +1,49 @@
 {% assign reel_papers = site.publications | where: 'featured', true | sort: 'display_order' %}
 <div class="publication-browser">
-  <div class="paper-reel-shell">
-    <div class="paper-reel-toolbar"><p><span class="reel-live-dot" aria-hidden="true"></span> A closer look <span class="reel-hint">· Select a paper to explore</span></p><button type="button" class="paper-reel-play" aria-pressed="false" hidden><span class="paper-motion-icon" aria-hidden="true"><svg class="motion-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg><svg class="motion-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></svg></span><span class="paper-motion-label">Pause motion</span></button></div>
-    <div class="paper-reel" tabindex="0" role="region" aria-label="Paper previews. Scroll horizontally to browse.">
-      <div class="paper-reel-track">
-        <div class="paper-reel-group">
-          {% for paper in reel_papers %}
-          <a class="paper-reel-card" href="{{ paper.url | relative_url }}" data-paper-target="home-paper-{{ paper.project_name | slugify }}" aria-label="Explore {{ paper.project_name }}: {{ paper.title | escape }}">
-            <div class="paper-reel-figure">{% if paper.image %}{% include academic/paper-image.html paper=paper %}{% else %}<span class="paper-reel-placeholder">{{ paper.project_name }}</span>{% endif %}</div>
-            <div class="paper-reel-caption"><div><strong>{{ paper.project_name }}</strong><span>{{ paper.short_venue }} · {{ paper.status }}</span></div><span class="paper-reel-arrow" aria-hidden="true">↗</span></div>
-          </a>
-          {% endfor %}
-        </div>
-      </div>
+  <section class="paper-reel-shell" aria-label="Featured papers" aria-roledescription="carousel">
+    <div class="paper-toolbar" hidden>
+      <div class="paper-counter" aria-hidden="true"><strong>01</strong> / {{ reel_papers.size }}</div>
+      <span class="paper-meter" aria-hidden="true"><span></span></span>
+      <span class="paper-hint" aria-hidden="true">Scroll to browse</span>
+      <button type="button" class="strip-play" aria-controls="featured-strip" aria-label="Pause paper carousel"><span>Pause</span></button>
+      <button type="button" class="paper-prev" aria-controls="featured-strip" aria-label="Previous paper">←</button>
+      <button type="button" class="paper-next" aria-controls="featured-strip" aria-label="Next paper">→</button>
     </div>
-  </div>
+    <div id="featured-strip" class="paper-reel" tabindex="0" role="group" aria-label="Paper previews. Scroll horizontally or use the arrow keys.">
+      {% for paper in reel_papers %}
+      <article class="paper-slide" aria-roledescription="slide" aria-label="{{ forloop.index }} of {{ reel_papers.size }} · {{ paper.project_name | escape }}" data-name="{{ paper.project_name | escape }}">
+        <header class="paper-heading">
+          <div class="publication-meta"><span class="venue-label">{{ paper.short_venue }}{% if paper.status == 'Published' or paper.status == 'Preprint' or paper.status == 'Accepted' %} · {{ paper.display_year }}{% endif %}</span><span class="status {% if paper.status == 'Published' or paper.status == 'Accepted' %}status-published{% endif %}">{{ paper.status }}</span></div>
+          <h3><a href="{{ paper.url | relative_url }}">{{ paper.project_name | escape }} <span aria-hidden="true">↗</span></a></h3>
+        </header>
+        {% if paper.image %}
+        <figure class="paper-plate">
+          <div class="paper-preview">
+            {% include academic/paper-image.html paper=paper %}
+          </div>
+          <figcaption><a class="paper-original" aria-label="{{ paper.project_name | escape }} original figure" href="{{ paper.image | relative_url }}" target="_blank" rel="noopener">{{ paper.figure_label }} · Original ↗</a>
+            <button type="button" class="paper-zoom" aria-label="Zoom {{ paper.project_name | escape }} figure" hidden><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M5 8h6M8 5v6M13 13l5 5"/></svg> Zoom</button>
+          </figcaption>
+        </figure>
+        {% endif %}
+        <div class="paper-notes">
+          <p class="paper-full-title">{{ paper.title }}</p>
+          {% if paper.author_line %}<p class="paper-authors">{{ paper.author_line }}</p>{% endif %}
+          <div class="paper-links">
+            <a href="{{ paper.url | relative_url }}" aria-label="{{ paper.project_name | escape }} overview">Overview ↗</a>
+            {% if paper.paperurl and paper.paperurl != '' %}<a href="{{ paper.paperurl }}" target="_blank" rel="noopener noreferrer">{{ paper.paper_label | default: 'Paper' }} ↗</a>{% endif %}
+            {% if paper.pdfurl %}<a href="{{ paper.pdfurl }}" target="_blank" rel="noopener noreferrer">PDF ↗</a>{% endif %}
+            {% if paper.htmlurl %}<a href="{{ paper.htmlurl }}" target="_blank" rel="noopener noreferrer">HTML ↗</a>{% endif %}
+            {% if paper.demo_url %}<a href="{{ paper.demo_url | relative_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ paper.project_name | escape }} demo">Demo ↗</a>{% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <span class="reel-light reel-exit" aria-hidden="true"></span>
+    <span class="reel-light reel-entry" aria-hidden="true"></span>
+    <span class="reel-announcement" role="status" aria-atomic="true"></span>
+  </section>
   <details class="publication-disclosure" id="publication-details">
     <summary><span class="publication-toggle-label"><span class="when-closed">Explore papers</span><span class="when-open">Collapse papers</span></span><span class="publication-count">{{ reel_papers.size }} papers</span><span class="publication-chevron" aria-hidden="true">↓</span></summary>
     <div class="publication-expanded">
@@ -22,4 +51,15 @@
       <button type="button" class="publication-collapse" hidden>Collapse papers <span aria-hidden="true">↑</span></button>
     </div>
   </details>
+  <dialog class="figure-viewer" aria-labelledby="figure-name">
+    <div class="viewer-tools">
+      <strong id="figure-name"></strong>
+      <a target="_blank" rel="noopener">Original ↗</a>
+      <button type="button" aria-label="Zoom out">−</button>
+      <button type="button" aria-label="Fit figure">Fit</button>
+      <button type="button" aria-label="Zoom in">+</button>
+      <button type="button" aria-label="Close figure">×</button>
+    </div>
+    <div class="viewer-pan" tabindex="0" role="region" aria-label="Figure. Scroll or drag to pan."></div>
+  </dialog>
 </div>

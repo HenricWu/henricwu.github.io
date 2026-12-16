@@ -89,7 +89,7 @@
     }
   }
 
-  if (button) {
+  if (button && location.protocol !== 'file:') {
     readLikes();
     button.addEventListener('click', async () => {
       if (busy || liked || !published) return;
@@ -159,14 +159,6 @@
     }
   }
 
-  const frame = document.querySelector('.portrait-frame');
-  let frameVisible = false;
-  const syncFrame = () => frame?.classList.toggle('frame-visible', frameVisible && !document.hidden && !reduced.matches);
-  if (frame && 'IntersectionObserver' in window) {
-    new IntersectionObserver(entries => { frameVisible = entries[0].isIntersecting; syncFrame(); }).observe(frame);
-  }
-  reduced.addEventListener('change', syncFrame);
-  document.addEventListener('visibilitychange', syncFrame);
   document.addEventListener('click', event => {
     if (reduced.matches || !(event.target instanceof Element)) return;
     const target = event.target.closest('.button,.nav-contact,.photo-controls button');

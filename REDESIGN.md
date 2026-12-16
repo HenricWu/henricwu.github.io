@@ -21,7 +21,7 @@ The publication component adapts `_includes/publications.md` from minimal-light 
 - Add `featured: true` and `display_order` to include a paper in the redesigned lists.
 - Paper metadata: `short_venue`, `display_year`, `status`, `author_line`, `summary`, `topic`, `project_name`.
 - Paper images: `image`, `image_alt`, `figure_label`, `figure_caption`, and attribution fields for published figures.
-- Preview framing: `image_width` / `image_height` store the original pixel dimensions; `thumbnail_crop` specifies the content rectangle as `x`, `y`, `width`, `height`. The publication lists display this rectangle at its natural aspect ratio with no added padding. These CSS display crops only remove outer blank margins; original image files and detail-page figures remain intact. Desktop image columns can expand to 300px for clearer diagrams.
+- Preview framing uses `image_width`, `image_height` and the reviewed region in `_data/figure_bounds.json`. The overview and archive share this region. Detail pages and full-size links keep the complete source. The older `thumbnail_crop` values remain in front matter for historical versions.
 - Paper links: `paperurl` (full URL), optional `paper_label` / `paper_action_label`, `pdfurl`, `htmlurl`, and `code`; existing overview permalinks remain unchanged.
 - Teaching: `_teaching/`, with `course_name`, `teaching_role`, and `summary`.
 - Shared design: `_layouts/academic.html`, `_layouts/academic-detail.html`, `assets/academic/style.css` and `site.js`.
@@ -53,7 +53,7 @@ The hero statement uses Newsreader, matching the English name. The Chinese name 
 
 The footer uses [Busuanzi](https://busuanzi.ibruce.info/)'s official script and `site_pv`. The script runs once per homepage load on the production hostname only, grouping homepage query/hash variants into the same total. Inner pages and local previews do not increment visits. This counts page loads, including repeat visits and checks, rather than unique people; ad blockers, disabled JavaScript or service outages can prevent a visit from being recorded. Counts depend on these third-party public services, and `—` indicates unavailable data. No credentials or private keys are embedded. The counters do not reconstruct historical visits before integration.
 
-Additional motion includes the rotating photo border, staggered diagram scans, click ripples, confirmed-like heart particles and subtle label/status pulses. Visible photo/diagram loops pause offscreen and in hidden tabs; reduced-motion settings disable decorative animation. The existing five-photo carousel and four-paper selection are preserved.
+The earlier version used a rotating photo border, staggered diagram scans, click ripples, confirmed-like heart particles and subtle label/status pulses. Visible photo/diagram loops pause offscreen and in hidden tabs; reduced-motion settings disable decorative animation. The existing five-photo carousel and four-paper selection are preserved.
 
 At the owner's request, displayed counts include fixed starting values of 1,283 likes and 1,891 homepage views. These are presentation baselines, not measured historical interactions. Each displayed number is its baseline plus the corresponding live provider total. Provider data is unchanged; successful likes still add exactly one, and service failures still show `—`. Baselines are configured in `assets/academic/engagement.js`.
 
@@ -77,7 +77,7 @@ The original Busuanzi JSONP endpoint returned HTTP 502 HTML and timed out; Chrom
 
 A successful, validated provider total is cached in this browser. During a later outage it remains visible with a dated Last recorded label; a first visit without a saved total shows no invented count. Storage failures do not prevent live results. API errors, malformed/non-integer/negative/unsafe counts, and timeouts cannot replace a saved total. Likes are unchanged.
 
-## Compact publication browser (2026-10-22)
+## Previous compact publication browser (2026-10-22)
 
 The homepage's Research in print section now starts with a compact, continuously rightward-moving filmstrip. Selecting a card opens the full list and focuses the corresponding paper; the native Explore papers disclosure also opens or closes all entries. The separate publications archive retains its full list. Both views are generated from the same featured publication collection, so new entries and the displayed paper count update together.
 
@@ -86,3 +86,37 @@ The filmstrip supports touch scrolling, arrow keys, explicit pause/play, and hov
 Validated locally and after deployment at 1440px and 390px in light/dark appearances, including card selection, keyboard disclosure, pause controls, manual scrolling, reduced motion, no-JavaScript use, and the unchanged archive.
 
 Selecting a filmstrip card now shows only that paper's details; selecting another replaces the visible row. The disclosure label follows the selected paper, and the archive remains the entry point for browsing all papers. The motion control has a contrasting circular play/pause SVG icon alongside its label, a 44px minimum target, and keyboard focus styling. Resuming motion closes the detail panel so the playback action takes effect immediately.
+
+
+## Previous single-slide preview (v2)
+
+The opening tracks a point along the portrait's SVG path once. The readout reports coordinates in the SVG viewBox. The portrait and research illustrations keep their static layout when scripts or motion are disabled.
+
+Each featured work has one slide. Use the arrows, progress marks, swipe, Home or End to change slides. Manual navigation stops playback. The toolbar stays above the changing figure. Users can open an untrimmed original or zoom and pan in the dialog. Press Escape to return. The project title expands the matching entry. Closing it restores the complete Explore papers list. With scripting disabled, the strip scrolls horizontally and the disclosure and links remain native.
+
+### Checking figure boundaries
+
+Run the offline audit from the repository root with Pillow, NumPy, SciPy and PyMuPDF installed. It reads the public figures and writes the measurements to standard output. Jekyll needs only the reviewed JSON.
+
+```sh
+python3 _tools/figure_bounds.py > /tmp/homepage-figure-bounds.json
+diff -u _data/figure_bounds.json /tmp/homepage-figure-bounds.json
+```
+
+The near-white edge flood produces a candidate. The display uses the stricter box plus five pixels where available. It excludes only pure white connected to the outside. The vector figure retains its entire viewBox. When replacing a figure, check the hash, source dimensions, labels, legends and arrows before accepting its new display box. A missing record or a dimension mismatch shows the whole image.
+
+| Figure | Source | Display region (x, y, width, height) | Items checked at the edges |
+| --- | --- | --- | --- |
+| BindAdapt | 1536 × 556 | 15, 23, 1510, 512 | Input and output labels, return path, legend |
+| CoWeave | 1536 × 663 | 19, 19, 1498, 626 | Output arrow, memory paths, training row |
+| VoxPivot | 1536 × 594 | 19, 19, 1498, 571 | Policy headings, replay legend, bottom labels |
+
+## Native publication strip (v3)
+
+The cards glide from right to left at 26 CSS pixels per second. New papers enter from the right in publication order. At the loop boundary the two halves of the grid exchange positions. The scroll offset compensates in the same frame so each paper needs only one set of links. The meter wraps with the visible papers.
+
+The blue entry light and violet exit light follow the scroll position. Each one brightens as a gap passes its edge. Both fade out when scrolling pauses and stay hidden in reduced motion or forced colors.
+
+Clicking a card pauses the strip. A partly visible card moves fully into view. Play resumes from the current position. Horizontal swipes and keyboard navigation pause playback. Vertical page scrolling and hovering leave it running. The strip suspends motion offscreen and in hidden tabs. Reduced motion disables autoplay. The full list, direct links, original figures and native horizontal scrolling remain available without JavaScript.
+
+Left and Right step between cards. Home and End reach the first and last papers. The All publications link leads directly to the complete archive.
