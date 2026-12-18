@@ -70,8 +70,11 @@
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault(); manual(index + (event.key === 'ArrowRight' ? 1 : -1));
   });
+  let alignedWidth;
   const settle = () => {
     clearTimeout(scrollTimer);
+    // Resizing can trigger a snap at the old pixel offset before ResizeObserver runs.
+    if (track.clientWidth !== alignedWidth) return;
     const slot = slots.findIndex((_, i) => Math.abs(track.scrollLeft - offset(i)) < 2);
     if (slot < 0) return;
     index = (slot + count - 1) % count;
@@ -104,7 +107,10 @@
     playing = false;
     visible = true;
   }
-  const alignPhoto = () => showSlot(index + 1);
+  const alignPhoto = () => {
+    alignedWidth = track.clientWidth;
+    showSlot(index + 1);
+  };
   alignPhoto();
   if ('ResizeObserver' in window) new ResizeObserver(alignPhoto).observe(track);
   else window.addEventListener('resize', alignPhoto);
