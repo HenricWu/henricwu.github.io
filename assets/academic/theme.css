@@ -26,6 +26,29 @@
 [data-theme=dark] .photo-dots button[aria-current=true]:after{background:var(--blue);box-shadow:0 0 9px #8ca9ff55}
 [data-theme=dark] .affiliation-mark{color:#8794ab}
 [data-theme=dark] .about-content a{border-color:#60739e}
+@media screen {
+  [data-theme=light] .research-section{background:#f0f5fc;color:var(--ink)}
+  [data-theme=light] .research-section:before{
+    background:radial-gradient(ellipse 65% 90% at 92% 12%,#aac8ff55,transparent),radial-gradient(ellipse 38% 70% at 7% 93%,#8dded433,transparent);
+  }
+  [data-theme=light] .research-section:after{
+    background-image:linear-gradient(#4577bb18 1px,transparent 1px),linear-gradient(90deg,#4577bb18 1px,transparent 1px);
+  }
+  [data-theme=light] .research-heading .eyebrow:after{background:linear-gradient(90deg,#416dd7,transparent)}
+  [data-theme=light] .research-heading h2 em{color:var(--blue)}
+  @supports(background-clip:text){
+    [data-theme=light] .research-heading h2 em{color:transparent;background-image:linear-gradient(110deg,#2449d8 15%,#5744b6 40%,#09688d 52%,#2449d8 70%);background-clip:text}
+  }
+  [data-theme=light] :is(.research-heading .eyebrow,.research-number,.research-outlook>span:first-child){color:var(--blue)}
+  [data-theme=light] :is(.research-heading>p,.research-item p,.research-outlook){color:#40526b}
+  [data-theme=light] :is(.research-number span,.research-tags){color:#435e86}
+  [data-theme=light] :is(.research-item,.research-outlook){border-color:#c4d2e6}
+  [data-theme=light] .research-diagram .diagram-path:not(.muted){stroke:#426ad2}
+  [data-theme=light] .diagram-path.muted,[data-theme=light] .diagram-occlusion{stroke:#627ba0}
+  [data-theme=light] :is(.diagram-box,.diagram-ring){fill:#fff;stroke:#335dca}
+  [data-theme=light] .diagram-point{fill:var(--blue)}
+  [data-theme=light] :is(.diagram-flow,.diagram-pulse){stroke:#00839b}
+}
 [data-theme=dark] .research-section{background:#101e2e}
 [data-theme=dark] .research-item,[data-theme=dark] .research-outlook{border-color:#34465b}
 [data-theme=dark] .diagram-box,[data-theme=dark] .diagram-ring{fill:#101e2e}

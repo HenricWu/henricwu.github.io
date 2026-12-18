@@ -21,6 +21,27 @@
   const play = gallery.querySelector('.photo-play');
   const frameIndex = gallery.parentElement.querySelector('.frame-index');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const photos = [...track.querySelectorAll('img')];
+  const count = photos.length;
+  if (count < 2 || dots.length !== count) return;
+
+  // Extend native scroll snapping by one frame at either end. Keep the
+  // original first child in place for its entrance animation.
+  const duplicate = photo => {
+    const copy = photo.cloneNode(false);
+    copy.alt = '';
+    copy.setAttribute('aria-hidden', 'true');
+    copy.removeAttribute('fetchpriority');
+    copy.loading = 'lazy';
+    return copy;
+  };
+  const before = duplicate(photos[count - 1]);
+  const after = duplicate(photos[0]);
+  before.style.order = '-1';
+  track.append(before, after);
+  const slots = [before, ...photos, after];
+  const offset = slot => slots[slot].offsetLeft - before.offsetLeft;
+  const showSlot = (slot, behavior = 'instant') => track.scrollTo({left: offset(slot), behavior});
   let index = 0, timer, scrollTimer, visible = false, hovered = false;
   let playing = !reduced.matches;
   const syncPlayback = () => {
@@ -34,8 +55,8 @@
     }
   };
   const go = next => {
-    index = (next + dots.length) % dots.length;
-    track.scrollTo({left: index * track.clientWidth, behavior: reduced.matches ? 'instant' : 'smooth'});
+    index = (next + count) % count;
+    showSlot(next + 1, reduced.matches ? 'instant' : 'smooth');
   };
   const pause = () => { playing = false; syncPlayback(); };
   const manual = next => { pause(); go(next); };
@@ -49,13 +70,20 @@
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault(); manual(index + (event.key === 'ArrowRight' ? 1 : -1));
   });
+  const settle = () => {
+    clearTimeout(scrollTimer);
+    const slot = slots.findIndex((_, i) => Math.abs(track.scrollLeft - offset(i)) < 2);
+    if (slot < 0) return;
+    index = (slot + count - 1) % count;
+    // Swap the settled edge copy for its identical original without scrolling back.
+    if (slot === 0 || slot === count + 1) showSlot(index + 1);
+    if (frameIndex) frameIndex.textContent = [index + 1,count].map(n => String(n).padStart(2,'0')).join(' / ');
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+  };
+  track.addEventListener('scrollend', settle);
   track.addEventListener('scroll', () => {
     clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(() => {
-      index = Math.round(track.scrollLeft / track.clientWidth);
-      if (frameIndex) frameIndex.textContent = [index + 1,dots.length].map(n => String(n).padStart(2,'0')).join(' / ');
-      dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
-    }, 100);
+    scrollTimer = setTimeout(settle, 100); // Older mobile browsers lack scrollend.
   }, {passive: true});
   gallery.addEventListener('pointerenter', event => {
     if (event.pointerType === 'mouse') { hovered = true; syncPlayback(); }
@@ -76,7 +104,8 @@
     playing = false;
     visible = true;
   }
-  const alignPhoto = () => track.scrollTo({left: index * track.clientWidth, behavior: 'instant'});
+  const alignPhoto = () => showSlot(index + 1);
+  alignPhoto();
   if ('ResizeObserver' in window) new ResizeObserver(alignPhoto).observe(track);
   else window.addEventListener('resize', alignPhoto);
   gallery.classList.add('gallery-ready');
