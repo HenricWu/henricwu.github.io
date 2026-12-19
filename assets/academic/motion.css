@@ -85,6 +85,7 @@
 .trace-contour{opacity:.18;stroke-width:1}
 .trace-alternate{stroke-dasharray:3 7;opacity:.38}
 .trace-route{stroke-opacity:.9;stroke-width:1.65}
+.trace-signal,.diagram-runner{display:none}
 .trace-samples{fill:var(--paper);stroke-width:2}
 .trace-target{stroke-width:2}
 .trace-axis{stroke-width:1;opacity:.55}
@@ -232,6 +233,119 @@ html:not(.js) .frame-index{display:none}
 @keyframes ink-pass{0%{background-position:100% 50%}100%{background-position:0 50%}}
 @keyframes draw-rule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes lock-on{from{opacity:.25;transform:scale(1.9)}to{opacity:1;transform:scale(1)}}
+
+/* The light and dot field move behind the portrait, never over its pixels. */
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  .portrait-block{
+    --signal:#136afb;--aura:#34b9ff55;--iris:#896afa44;
+  }
+  [data-theme=dark] .portrait-block{
+    --signal:#a6fbff;--aura:#1bd6f352;--iris:#755bff73;
+  }
+  .portrait-block:before{
+    background:
+      radial-gradient(circle,var(--trace) .85px,transparent 1.1px) 0 0/16px 16px,
+      radial-gradient(ellipse 31% 22% at 72% 16%,var(--aura),transparent),
+      radial-gradient(ellipse 28% 49% at 24% 52%,var(--iris),transparent);
+    animation:portrait-light 9s ease-in-out infinite alternate paused;
+  }
+  .portrait-block:has(.gallery-playing):before{animation-play-state:running}
+  .photo-gallery.is-framed~.portrait-trace .trace-signal{
+    display:block;stroke:var(--signal);stroke-width:3.5;stroke-dasharray:9 110;
+    filter:drop-shadow(0 0 3px var(--trace));animation:trace-pass 1s cubic-bezier(.25,.58,.44,1) both;
+  }
+  .photo-gallery.is-framed~.portrait-trace .trace-target>path:first-child{
+    transform-box:fill-box;transform-origin:center;
+    animation:focus-mark .52s cubic-bezier(.18,.8,.25,1) .66s both;
+  }
+  .photo-gallery.is-framed:before{
+    content:'';position:absolute;inset:12px 12px 55px;z-index:1;pointer-events:none;
+    --edge:linear-gradient(#ecfcff,#ecfcff);
+    background:
+      var(--edge) left top,var(--edge) right top,var(--edge) left bottom,var(--edge) right bottom,
+      var(--edge) left top,var(--edge) right top,var(--edge) left bottom,var(--edge) right bottom;
+    background-size:18px 2px,18px 2px,18px 2px,18px 2px,2px 18px,2px 18px,2px 18px,2px 18px;
+    background-repeat:no-repeat;filter:drop-shadow(0 0 3px #0056b4);
+    animation:frame-corners .96s ease-out both;
+  }
+}
+@keyframes portrait-light{
+  from{transform:translate(-3%,2%) rotate(-3deg);opacity:.4}
+  to{transform:translate(4%,-4%) rotate(3deg);opacity:.78}
+}
+@keyframes trace-pass{
+  0%{stroke-dashoffset:9;opacity:0}
+  16%,75%{opacity:1}
+  100%{stroke-dashoffset:-100;opacity:0}
+}
+@keyframes focus-mark{
+  0%{transform:scale(1);stroke:var(--trace)}
+  32%{transform:scale(1.55);stroke:var(--signal)}
+  100%{transform:scale(1);stroke:var(--trace)}
+}
+@keyframes frame-corners{
+  from{opacity:0;transform:scale(.91)}
+  38%{opacity:.95;transform:scale(1)}
+  60%{opacity:.8}
+  to{opacity:0;transform:scale(1)}
+}
+
+/* A moving target, a delayed recall, and three synchronized inputs. The
+   existing visibility observer pauses the whole sequence outside the viewport. */
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  .research-diagram{--period:4.8s;--node:#2153cf;--other:#008196}
+  [data-theme=dark] .research-diagram{--node:#82f4ff;--other:#c4b3ff}
+  .research-diagram--memory{--period:5.2s}
+  .research-diagram--fusion{--period:4.2s}
+  .has-runners :is(.diagram-runner,.diagram-flow){
+    color:var(--node);
+    animation:traverse var(--period) ease-in-out infinite paused;
+  }
+  .research-diagram svg.has-runners path.diagram-flow{
+    stroke:currentColor;stroke-width:2.5;stroke-opacity:.62;stroke-dasharray:7 105;
+  }
+  .has-runners .diagram-runner{
+    display:block;fill:currentColor;
+    offset-rotate:0deg;offset-anchor:center;transform-box:fill-box;
+  }
+  .diagram-runner path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:1.7}
+  .research-diagram--tracking .route-0{animation-name:follow-target}
+  .research-diagram--tracking .route-1{color:var(--other);animation-delay:-.32s}
+  .research-diagram--memory .route-0{animation-name:write-memory}
+  .research-diagram--memory .route-1{animation-name:read-memory;color:var(--other)}
+  .research-diagram--fusion .route-1{color:var(--other)}
+  .has-runners .diagram-pulse{
+    animation:merge-signal var(--period) ease-out infinite paused;
+  }
+  .research-diagram.is-animating .has-runners :is(.diagram-runner,.diagram-flow,.diagram-pulse){animation-play-state:running}
+}
+/* The seven-unit dash ends at the marker's distance on a normalized path. */
+@keyframes traverse{
+  0%{offset-distance:0%;stroke-dashoffset:7;opacity:0}
+  13%,84%{opacity:1}
+  100%{offset-distance:100%;stroke-dashoffset:-93;opacity:0}
+}
+@keyframes follow-target{
+  0%{offset-distance:5%;stroke-dashoffset:2;opacity:0}
+  10%,53%,65%,90%{opacity:1}
+  57%,61%{opacity:.12}
+  100%{offset-distance:95%;stroke-dashoffset:-88;opacity:0}
+}
+@keyframes write-memory{
+  0%{offset-distance:0%;stroke-dashoffset:7;opacity:0}
+  10%,38%{opacity:1}
+  46%,100%{offset-distance:100%;stroke-dashoffset:-93;opacity:0}
+}
+@keyframes read-memory{
+  0%,54%{offset-distance:0%;stroke-dashoffset:7;opacity:0}
+  62%,90%{opacity:1}
+  100%{offset-distance:100%;stroke-dashoffset:-93;opacity:0}
+}
+@keyframes merge-signal{
+  0%,44%{opacity:0;transform:scale(.28)}
+  50%{opacity:1}
+  72%,100%{opacity:0;transform:scale(1.6)}
+}
 
 .motion-tilt{transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transition:transform .28s ease-out,box-shadow .35s ease,border-color .35s ease;will-change:auto}
 .portrait-frame{box-shadow:0 12px 35px #17232f08}

@@ -100,6 +100,11 @@
   const portrait = document.querySelector('.portrait-block');
   if (portrait && !reduced.matches && 'IntersectionObserver' in window) {
     const route = portrait.querySelector('.trace-route');
+    // Reuse the curve for subsequent frames, before applying the opening dashes.
+    const signal = route.cloneNode(false);
+    signal.removeAttribute('id');
+    signal.setAttribute('class','trace-signal');
+    route.after(signal);
     const probe = portrait.querySelector('.trace-probe');
     const position = portrait.querySelector('.trace-position');
     const length = route.getTotalLength();
@@ -145,6 +150,31 @@
     document.addEventListener('visibilitychange',finish);
   }
 
+  // Each marker follows the actual SVG curve, in the same viewBox. Leave the
+  // original dashed animation intact where CSS motion paths aren't available.
+  if (window.CSS?.supports('offset-path', 'path("M0 0 H10")')) {
+    document.querySelectorAll('.research-diagram svg').forEach(svg => {
+      const make = (name,attributes) => {
+        const element = document.createElementNS(svg.namespaceURI,name);
+        for (const [key,value] of Object.entries(attributes)) element.setAttribute(key,value);
+        return element;
+      };
+      const tracking = svg.closest('.research-diagram--tracking');
+      svg.querySelectorAll('.diagram-flow').forEach((curve,i) => {
+        curve.setAttribute('pathLength','100');
+        curve.classList.add('route-'+i);
+        const marker = make('g',{class:'diagram-runner route-'+i});
+        marker.style.offsetPath = 'path("' + curve.getAttribute('d') + '")';
+        if (tracking && i === 0) {
+          marker.append(make('path',{d:'M-10 -4V-10H-4 M4 -10H10V-4 M10 4V10H4 M-4 10H-10V4'}));
+        }
+        marker.append(make('circle',{r:7,opacity:'.18'}),make('circle',{r:3.4}));
+        svg.append(marker);
+      });
+      svg.classList.add('has-runners');
+    });
+  }
+
   const tiltTargets = [...document.querySelectorAll('.portrait-frame, .publication-thumb')];
   tiltTargets.forEach(target => {
     target.classList.add('motion-tilt');
@@ -175,10 +205,21 @@
     finePointer.addEventListener('change', reset);
   });
   const gallery = document.querySelector('.photo-gallery');
-  let slideTimer;
+  let slideTimer, frameTimer;
+  let currentPhoto = gallery?.querySelector('[aria-current=true]');
   gallery?.querySelector('.photo-track').addEventListener('scroll', () => {
     gallery.classList.add('is-shifting');
+    gallery.classList.remove('is-framed');
     clearTimeout(slideTimer);
-    slideTimer = setTimeout(() => gallery.classList.remove('is-shifting'), 250);
+    slideTimer = setTimeout(() => {
+      gallery.classList.remove('is-shifting');
+      const selected = gallery.querySelector('[aria-current=true]');
+      if (selected === currentPhoto) return;
+      currentPhoto = selected;
+      if (reduced.matches || document.hidden || !portrait.classList.contains('is-locked')) return;
+      gallery.classList.add('is-framed');
+      clearTimeout(frameTimer);
+      frameTimer = setTimeout(() => gallery.classList.remove('is-framed'), 1350);
+    }, 160);
   }, {passive: true});
 })();

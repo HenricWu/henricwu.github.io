@@ -6,7 +6,7 @@
   <title>{% if page.home %}Haoyang Wu — Computer Vision Research{% else %}{{ page.title | escape }} — Haoyang Wu{% endif %}</title>
   <meta name="description" content="{{ page.description | default: page.excerpt | default: site.description | strip_html | strip_newlines | escape }}">
   <meta name="theme-color" content="#f7f8fa">
-  {% assign ui_version = 'motion-20261220' %}
+  {% assign ui_version = 'motion-20261220-trace' %}
   <script src="{{ '/assets/academic/theme.js' | relative_url }}?v={{ ui_version }}"></script>
   <link rel="canonical" href="{{ page.url | replace: 'index.html', '' | absolute_url }}">
   <meta property="og:type" content="website">
@@ -23,7 +23,7 @@
   <script src="{{ '/assets/academic/motion.js' | relative_url }}?v={{ ui_version }}" defer></script>
   {% if page.home %}
   <link rel="stylesheet" href="{{ '/assets/academic/publications.css' | relative_url }}?v={{ ui_version }}">
-  <script src="{{ '/assets/academic/publications.js' | relative_url }}?v={{ ui_version }}-2" defer></script>
+  <script src="{{ '/assets/academic/publications.js' | relative_url }}?v={{ ui_version }}" defer></script>
   {% endif %}
   {% if page.home %}<script src="{{ '/assets/academic/engagement.js' | relative_url }}?v=motion-v2-20261213" defer></script>{% endif %}
 </head>

@@ -31,7 +31,8 @@ html:not(.js) :is(.like-button,.engagement-message,.visitor-note,.visitor-indica
 .research-item:after{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#afc5ff,transparent);transform:scaleX(0);opacity:0;transition:transform .55s,opacity .55s}
 .research-item:hover:after{transform:scaleX(.9);opacity:.75}
 .research-diagram.is-animating .diagram-flow{filter:drop-shadow(0 0 4px #91aaff)}
-.research-diagram{position:relative;overflow:hidden}
+.research-diagram{position:relative}
+.research-diagram svg{overflow:visible}
 .ui-ripple{position:absolute;border-radius:50%;pointer-events:none;background:#aabfff45;width:12px;height:12px;transform:translate(-50%,-50%);animation:ui-ripple .65s ease-out forwards}
 @keyframes ui-ripple{to{transform:translate(-50%,-50%) scale(22);opacity:0}}
 .button,.nav-contact,.photo-controls button{position:relative;overflow:hidden}

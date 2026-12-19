@@ -24,7 +24,7 @@
   const format = n => String(n).padStart(2,'0');
   let head = 0, stride = 0, width = 0, cardWidth = 0, limit = 0, shown = 1;
   let playing = true, visible = false, holding = false, loopReady = false;
-  let animation = 0, lastTime = 0, position = 0, announced;
+  let animation = 0, lastTime = 0, position = 0, announced, activeRange;
   const enabled = () => playing && loopReady && !reduced.matches;
 
   // Move each half to the end once it has cleared the left edge. Compensate
@@ -105,7 +105,9 @@
     const separator = first > last ? ', ' : '–';
     const range = format(first+1) + (first === last ? '' : separator+format(last+1));
     meter.style.setProperty('--position',100*offset/count+'%');
-    if (counter.textContent === range) return;
+    if (activeRange === range) return;
+    activeRange = range;
+    slides.forEach((card,i) => card.classList.toggle('in-frame', (i-first+count)%count < shown));
     counter.textContent = range;
     clearTimeout(announced);
     if (enabled()) return;
