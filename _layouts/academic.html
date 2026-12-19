@@ -6,7 +6,8 @@
   <title>{% if page.home %}Haoyang Wu — Computer Vision Research{% else %}{{ page.title | escape }} — Haoyang Wu{% endif %}</title>
   <meta name="description" content="{{ page.description | default: page.excerpt | default: site.description | strip_html | strip_newlines | escape }}">
   <meta name="theme-color" content="#f7f8fa">
-  <script src="{{ '/assets/academic/theme.js' | relative_url }}?v=motion-v2-20261213"></script>
+  {% assign ui_version = 'motion-20261220' %}
+  <script src="{{ '/assets/academic/theme.js' | relative_url }}?v={{ ui_version }}"></script>
   <link rel="canonical" href="{{ page.url | replace: 'index.html', '' | absolute_url }}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{ page.title | escape }} — Haoyang Wu">
@@ -15,12 +16,15 @@
   <link rel="icon" href="{{ '/assets/academic/favicon.svg' | relative_url }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ '/assets/academic/fonts.css' | relative_url }}?v=appearance-20260924">
   <link rel="stylesheet" href="{{ '/assets/academic/style.css' | relative_url }}?v=publication-align-20261020">
-  <link rel="stylesheet" href="{{ '/assets/academic/motion.css' | relative_url }}?v=motion-v2-20261213">
-  <link rel="stylesheet" href="{{ '/assets/academic/engagement.css' | relative_url }}?v=motion-v2-20261213">
-  <link rel="stylesheet" href="{{ '/assets/academic/theme.css' | relative_url }}?v=research-light-20261219">
-  <script src="{{ '/assets/academic/site.js' | relative_url }}?v=photo-resize-20261219" defer></script>
-  <script src="{{ '/assets/academic/motion.js' | relative_url }}?v=motion-v2-20261213" defer></script>
-  {% if page.home %}<link rel="stylesheet" href="{{ '/assets/academic/publications.css' | relative_url }}?v=strip-v3-light-20261217"><script src="{{ '/assets/academic/publications.js' | relative_url }}?v=strip-v3-light-20261217" defer></script>{% endif %}
+  <link rel="stylesheet" href="{{ '/assets/academic/motion.css' | relative_url }}?v={{ ui_version }}">
+  <link rel="stylesheet" href="{{ '/assets/academic/engagement.css' | relative_url }}?v={{ ui_version }}">
+  <link rel="stylesheet" href="{{ '/assets/academic/theme.css' | relative_url }}?v={{ ui_version }}">
+  <script src="{{ '/assets/academic/site.js' | relative_url }}?v={{ ui_version }}" defer></script>
+  <script src="{{ '/assets/academic/motion.js' | relative_url }}?v={{ ui_version }}" defer></script>
+  {% if page.home %}
+  <link rel="stylesheet" href="{{ '/assets/academic/publications.css' | relative_url }}?v={{ ui_version }}">
+  <script src="{{ '/assets/academic/publications.js' | relative_url }}?v={{ ui_version }}" defer></script>
+  {% endif %}
   {% if page.home %}<script src="{{ '/assets/academic/engagement.js' | relative_url }}?v=motion-v2-20261213" defer></script>{% endif %}
 </head>
 <body class="{% if page.home %}home{% else %}inner-page{% endif %}">

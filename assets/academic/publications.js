@@ -22,9 +22,9 @@
   const count = slides.length, split = Math.floor(count/2);
   const speed = 26; // CSS pixels per second, matching the published filmstrip.
   const format = n => String(n).padStart(2,'0');
-  let head = 0, stride = 0, width = 0, cardWidth = 0, limit = 0;
+  let head = 0, stride = 0, width = 0, cardWidth = 0, limit = 0, shown = 1;
   let playing = true, visible = false, holding = false, loopReady = false;
-  let animation = 0, lastTime = 0, position = 0, announced;
+  let animation = 0, lastTime = 0, position = 0, announced, orderTimer;
   const enabled = () => playing && loopReady && !reduced.matches;
 
   // Move each half to the end once it has cleared the left edge. Compensate
@@ -84,16 +84,22 @@
     edge.style.setProperty('--glow',(.52 + .48*glow).toFixed(3));
     edge.style.setProperty('--sweep',(126 + direction*104*Math.sin(2*angle)).toFixed(1)+'%');
   }
+  // The last snap is clamped to the right edge. Use the same nearest
+  // group for numbering and navigation so End → Next takes just one step.
+  function firstSlot(x) {
+    const spare = width - cardWidth - (shown - 1)*stride;
+    return Math.round((x + spare/2)/stride);
+  }
   function update() {
-    if (!stride) return;
+    if (!stride || reel.clientWidth !== width) return;
     const x = Math.max(0,Math.min(limit,reel.scrollLeft));
+    if (!animation) position = x;
     if (animation) {
       lightEdge(entry,x+width,1);
       lightEdge(exit,x,-1);
     }
     const offset = (head + x/stride) % count;
-    const shown = Math.max(1,Math.floor((width+stride-cardWidth)/stride));
-    const first = Math.round(offset + (width-cardWidth-(shown-1)*stride)/(2*stride)) % count;
+    const first = (head + firstSlot(x)) % count;
     const last = (first+shown-1) % count;
     const separator = first > last ? ', ' : '–';
     const range = format(first+1) + (first === last ? '' : separator+format(last+1));
@@ -111,15 +117,24 @@
   function measure() {
     if (!reel.clientWidth || count < 2) return;
     const oldStride = stride;
+    const pinned = oldStride && !enabled() ? firstSlot(position) : null;
     width = reel.clientWidth;
     limit = reel.scrollWidth-width;
     const start = slides[head].getBoundingClientRect();
     cardWidth = start.width;
     stride = slides[head+1].getBoundingClientRect().left-start.left;
+    shown = Math.max(1,Math.floor((width+stride-cardWidth)/stride));
     loopReady = split*stride >= width + stride-cardWidth;
     if (oldStride && oldStride !== stride) {
-      position = Math.min(limit,position/oldStride*stride);
-      if (animation) reel.scrollLeft = position;
+      // Preserve fractional progress while moving, but keep a paused paper
+      // fully in view even when the number of columns changes.
+      let slot = pinned ?? position/oldStride;
+      if (slot > count-shown && loopReady) {
+        slot -= head ? count-split : split;
+        setHead(head ? 0 : split);
+      }
+      position = Math.min(limit,slot*stride);
+      reel.scrollLeft = position;
     }
     meter.style.setProperty('--portion',100*width/(stride*count)+'%');
     toolbar.hidden = limit <= 1;
@@ -136,6 +151,7 @@
     playing = !playing;
     if (playing) disclosure.open = false;
     sync();
+    if (!playing) reel.scrollLeft = firstSlot(reel.scrollLeft)*stride;
   });
 
   // Freeze under a pressed pointer. A vertical pan releases the hold without
@@ -157,9 +173,16 @@
     restoreOrder();
     reel.classList.remove('is-free');
   }
-  reel.addEventListener('scrollend',() => {
-    if (!enabled() && !reel.classList.contains('is-free')) restoreOrder();
-  });
+  // A seam shift itself can fire scrollend before the first frame of
+  // a smooth step. Restore only after the whole step has settled.
+  function onScroll() {
+    update();
+    if (!head || enabled() || reel.classList.contains('is-free')) return;
+    clearTimeout(orderTimer);
+    orderTimer = setTimeout(() => {
+      if (!enabled() && !holding && !reel.classList.contains('is-free')) restoreOrder();
+    },120);
+  }
   let touch;
   reel.addEventListener('touchstart',event => {
     touch = event.touches.length === 1 ? event.touches[0] : null;
@@ -194,7 +217,13 @@
     }
   });
   shell.addEventListener('focusin',event => {
-    if (!play.contains(event.target) && event.target.matches(':focus-visible')) pause();
+    if (play.contains(event.target) || !event.target.matches(':focus-visible')) return;
+    pause();
+    const card = event.target.closest('.paper-slide');
+    if (card && (card.offsetLeft < reel.scrollLeft-1 ||
+        card.offsetLeft+card.offsetWidth > reel.scrollLeft+width+1)) {
+      reel.scrollTo({left:card.offsetLeft,behavior:'instant'});
+    }
   });
   disclosure.addEventListener('toggle',() => { if (disclosure.open) pause(); });
   document.addEventListener('visibilitychange',sync);
@@ -214,13 +243,15 @@
       setHead(0);
       x = key === 'Home' ? 0 : limit;
     } else {
-      const forward = key === 'ArrowRight';
-      if (loopReady && (forward ? x >= limit-1 : x <= 1)) {
-        x += (forward ? -(head ? count-split : split) : (head || count-split))*stride;
+      const step = key === 'ArrowRight' ? 1 : -1;
+      let target = firstSlot(x) + step;
+      if (loopReady && (target > count-shown || target < 0)) {
+        const shift = step > 0 ? -(head ? count-split : split) : (head || count-split);
+        target += shift;
         setHead(head ? 0 : split);
-        reel.scrollLeft = x;
+        reel.scrollLeft = x + shift*stride;
       }
-      x = (forward ? Math.floor((x+1)/stride)+1 : Math.ceil((x-1)/stride)-1)*stride;
+      x = target*stride;
     }
     reel.scrollTo({left:x,behavior:reduced.matches || edge ? 'instant' : 'smooth'});
     update();
@@ -234,7 +265,7 @@
     if (event.target.closest('.paper-slide')) reel.focus({preventScroll:true});
     move(event.key);
   });
-  reel.addEventListener('scroll',update,{passive:true});
+  reel.addEventListener('scroll',onScroll,{passive:true});
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(reel);
   else window.addEventListener('resize',measure);
   measure();
@@ -259,16 +290,24 @@
   const [minus,fit,plus,close] = viewer.querySelectorAll('button');
   const original = viewer.querySelector('a');
   let image, scale = 1, origin;
+  let centerX = .5, centerY = .5, viewWidth, viewHeight;
+  // Remember the point being inspected before a rotation changes the
+  // viewport and clamps its old scroll offsets.
+  pan.addEventListener('scroll', () => {
+    if (!image || pan.clientWidth !== viewWidth || pan.clientHeight !== viewHeight) return;
+    centerX = (pan.scrollLeft + viewWidth/2) / Math.max(viewWidth,image.clientWidth);
+    centerY = (pan.scrollTop + viewHeight/2) / Math.max(viewHeight,image.clientHeight);
+  }, {passive:true});
   function zoom(next) {
     if (!image) return;
-    const w = pan.clientWidth, h = pan.clientHeight;
-    const base = Math.min(w, h * image.getAttribute('width') / image.getAttribute('height'));
-    const x = (pan.scrollLeft + w/2) / Math.max(w, image.clientWidth);
-    const y = (pan.scrollTop + h/2) / Math.max(h, image.clientHeight);
+    viewWidth = pan.clientWidth;
+    viewHeight = pan.clientHeight;
+    const base = Math.min(viewWidth, viewHeight * image.getAttribute('width') / image.getAttribute('height'));
     scale = Math.min(8, Math.max(1,next));
+    if (scale === 1) centerX = centerY = .5;
     image.style.width = base * scale + 'px';
-    pan.scrollLeft = image.clientWidth*x-w/2;
-    pan.scrollTop = image.clientHeight*y-h/2;
+    pan.scrollLeft = image.clientWidth*centerX-viewWidth/2;
+    pan.scrollTop = image.clientHeight*centerY-viewHeight/2;
     minus.disabled = scale === 1;
     plus.disabled = scale === 8;
   }

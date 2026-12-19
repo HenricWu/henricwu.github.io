@@ -76,9 +76,9 @@
   if ('IntersectionObserver' in window && !reduced.matches) {
     const targets = document.querySelectorAll([
       '.about-section > *', '.research-heading', '.research-item', '.research-outlook',
-      '.section-heading', '.paper-reel-shell', '.publication-row', '.timeline-item',
+      '.section-heading', '.paper-reel-shell', '.publication-row', '.experience-section > .section-label', '.timeline-item',
       '.industry-header', '.project-list details', '.teaching-preview > *',
-      '.contact-section > *', '.teaching-row', '.detail-figure'
+      '.contact-section > *', '.teaching-row', '.detail-figure', '.page-intro', '.detail-meta'
     ].join(','));
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {

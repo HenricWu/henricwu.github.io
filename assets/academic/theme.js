@@ -59,6 +59,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { close(); toggle.focus(); }
   });
-  document.addEventListener('click', event => { if (!event.target.closest('.header-inner')) close(); });
+  const dismissOutside = event => {
+    if (toggle.getAttribute('aria-expanded') === 'true' &&
+        !toggle.contains(event.target) && !nav.contains(event.target)) close();
+  };
+  document.addEventListener('click', dismissOutside);
+  document.addEventListener('focusin', dismissOutside);
   window.matchMedia('(min-width: 901px)').addEventListener('change', event => { if (event.matches) close(); });
 });

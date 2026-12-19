@@ -24,7 +24,7 @@
   transition:background-size .28s,color .2s;
 }
 :is(.profile-links,.paper-links) a:is(:hover,:focus-visible){background-size:100% 1px}
-:is(.button,.nav-contact,.photo-controls button,.menu-toggle,.paper-reel-play):active{transform:scale(.97)}
+:is(.button,.nav-contact,.photo-controls button,.menu-toggle,.paper-toolbar button):active{transform:scale(.97)}
 
 /* The wash is behind the copy, the trajectory sits behind the portrait.
    No motion or script is required to see the finished composition. */
@@ -54,6 +54,7 @@
 .hero .hero-statement em{display:inline-block;padding:.02em .08em .08em 0}
 .portrait-block{
   grid-area:portrait;position:relative;isolation:isolate;max-width:424px;
+  display:grid;grid-template-columns:minmax(0,1fr);
   --trail-top:-90px;--trail-height:425px;
 }
 .portrait-block:before{
@@ -62,7 +63,7 @@
   mask-image:radial-gradient(ellipse 50% 49% at 52% 46%,#000 28%,transparent);opacity:.32;
 }
 .portrait-block:after{
-  content:'';position:absolute;inset:16px -15px 25px 23px;z-index:-1;pointer-events:none;
+  content:'';position:absolute;grid-row:1/2;inset:16px -15px -12px 23px;z-index:-1;pointer-events:none;
   border:1px solid var(--trace);border-radius:12px;opacity:.36;
 }
 .hero .portrait-block .portrait-frame{
@@ -95,7 +96,7 @@
 }
 .trace-position{right:12%;top:calc(var(--trail-top) + 6px);color:var(--trace);white-space:pre}
 .frame-index{
-  bottom:98px;left:-16px;z-index:1;padding:8px 12px 8px 13px;background:#0c1a31ed;color:#f7fbff;
+  grid-row:1/2;bottom:58px;left:-16px;z-index:1;padding:8px 12px 8px 13px;background:#0c1a31ed;color:#f7fbff;
   border-radius:4px;box-shadow:0 7px 18px #11264c26;display:flex;gap:9px;align-items:center;
 }
 .frame-index:before{content:'';width:6px;height:6px;background:#74dcff;border-radius:50%}
@@ -116,8 +117,10 @@ html:not(.js) .frame-index{display:none}
 .research-heading h2,.publications-section .section-heading h2{text-wrap:balance}
 .research-diagram .diagram-path:not(.muted){stroke:#a5c7ff}
 .research-diagram .diagram-flow{stroke:#8ae9ff}
-.research-heading .eyebrow{position:relative}
-.research-heading .eyebrow:after{display:inline-block;content:'';height:1px;width:84px;background:linear-gradient(90deg,#8fe4ff,transparent);vertical-align:middle;margin-left:15px;transform-origin:left}
+/* Keep the trajectory in the gutter when the two hero columns draw closer. */
+@media(min-width:641px) and (max-width:1220px){
+  .portrait-trace{width:calc(104% + min(5vw,52px))}
+}
 @media(min-width:1101px){.hero .portrait-frame img{height:405px}}
 @media(min-width:901px) and (max-width:1100px){
   .portrait-block{--trail-top:-78px;--trail-height:365px}
@@ -126,7 +129,7 @@ html:not(.js) .frame-index{display:none}
   .hero{padding-block:68px 52px}
   .portrait-block{--trail-top:-68px;--trail-height:310px}
   .hero .hero-statement{font-size:1.8rem}
-  .frame-index{bottom:114px;left:-8px}
+  .frame-index{left:-8px}
 }
 @media(max-width:640px){
   .hero{padding-block:34px 32px;gap:0}
@@ -140,11 +143,11 @@ html:not(.js) .frame-index{display:none}
   }
   .hero-scene:after{background-size:38px 38px;mask-image:radial-gradient(ellipse 82% 43% at 85% 32%,#000,transparent)}
   .hero .portrait-block{width:calc(100% - 17px);max-width:430px;margin:54px 0 27px;align-self:center;--trail-height:258px;--trail-top:-58px}
-  .hero .portrait-block:after{inset:10px -9px 24px 16px}
+  .hero .portrait-block:after{inset:10px -9px -9px 16px}
   .hero .portrait-block figcaption{margin-top:17px}
   .hero .portrait-trace{width:113%;right:-2%}
   .trace-position{right:12%;top:-55px;font-size:.52rem}
-  .frame-index{bottom:92px;left:-12px;font-size:.55rem;padding:7px 9px}
+  .frame-index{bottom:56px;left:-12px;font-size:.55rem;padding:7px 9px}
   .hero .portrait-frame img{height:clamp(226px,69vw,316px)}
   .hero .photo-controls{padding-block:2px}
   .hero .photo-controls button{min-width:28px}
@@ -157,7 +160,11 @@ html:not(.js) .frame-index{display:none}
   .hero .hero-statement{font-size:min(8.25vw,1.9rem)}
 }
 @media(min-width:641px) and (max-width:740px){
+  .hero{grid-template-columns:minmax(0,1.2fr) minmax(269px,1fr)}
   .hero .hero-statement{font-size:1.72rem}
+}
+@media(min-width:901px) and (max-width:980px){
+  .photo-controls{gap:8px}
 }
 @media(forced-colors:active){
   .hero .hero-statement em,.research-heading h2 em,.contact-section h2 em{color:CanvasText!important}
@@ -195,13 +202,17 @@ html:not(.js) .frame-index{display:none}
     animation:arrive .52s cubic-bezier(.2,.78,.2,1) backwards;
   }
   .research-heading.is-revealed h2,.section-heading.is-revealed h2{animation:develop .8s cubic-bezier(.16,.7,.16,1) backwards}
-  .research-heading.is-revealed .eyebrow:after{animation:draw-rule 1.16s ease backwards}
+  .photo-gallery.gallery-playing~.frame-index:after{
+    content:'';position:absolute;inset:auto 4px 0;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,#7e9dff,#86f4ff);transform-origin:left;
+    animation:draw-rule var(--photo-duration) linear infinite;
+  }
   .research-item.is-revealed .research-diagram{animation:scan-in .92s cubic-bezier(.16,.75,.2,1) var(--enter-delay,0s) backwards}
   .research-item.is-revealed :is(.diagram-box,.diagram-ring){
     transform-box:fill-box;transform-origin:center;
     animation:lock-on .55s ease-out calc(var(--enter-delay,0s) + .45s) backwards;
   }
-  .paper-reel-shell.is-revealed .paper-sequence{transform-origin:left;animation:draw-rule .8s ease backwards}
+  .paper-reel-shell.is-revealed .paper-meter{transform-origin:left;animation:draw-rule .8s ease backwards}
   .paper-reel-shell.is-revealed .paper-reel{animation:arrive .6s ease-out backwards}
   .paper-reel-shell:focus-within .paper-reel,.is-revealed:focus-within{animation-duration:0s!important}
   @media(min-width:901px){
@@ -243,9 +254,23 @@ html:not(.js) .frame-index{display:none}
 .button-primary:hover{box-shadow:0 8px 25px #2449d830}
 .text-link span,.button span,.nav-contact span{display:inline-block;transition:transform .25s ease}
 :is(.text-link,.button,.nav-contact):is(:hover,:focus-visible) span{transform:translate(3px,-2px)}
-.timeline-item{position:relative}
-.timeline-item:before{content:'';position:absolute;left:-13px;top:8px;width:3px;height:calc(100% - 12px);border-radius:3px;background:linear-gradient(var(--blue),#92a6e330);transform:scaleY(0);transform-origin:top;transition:transform .45s ease}
-.timeline-item:hover:before{transform:scaleY(1)}
+/* A continuous path between dates, drawn once as each milestone arrives. */
+.timeline{--step-gap:28px;padding-left:18px}
+.timeline-item{position:relative;margin-bottom:var(--step-gap)}
+.timeline-item:not(:last-child):before{
+  content:'';position:absolute;left:-15px;top:12px;width:1px;height:calc(100% + var(--step-gap));
+  background:linear-gradient(var(--blue),var(--line) 90%);transform-origin:top;
+}
+.timeline-item:after{
+  content:'';position:absolute;left:-18px;top:8px;width:5px;height:5px;
+  border:1px solid var(--blue);background:var(--paper);border-radius:50%;
+}
+.timeline-item:first-child:after{background:var(--blue);box-shadow:0 0 0 4px #7697ff29}
+@media screen and (prefers-reduced-motion:no-preference){
+  .timeline-item.is-revealed:before{animation:connect-dates .7s cubic-bezier(.16,.7,.16,1) .12s backwards}
+  .timeline-item.is-revealed:after{animation:lock-on .48s ease-out}
+}
+@keyframes connect-dates{from{transform:scaleY(0)}}
 .project-list summary,.teaching-row{transition:color .25s ease,background .3s ease}
 .project-list summary:hover,.teaching-row:hover{background:#e9eef64d}
 .project-list details[open]>div{animation:detail-unfold .4s ease both}
@@ -269,7 +294,7 @@ html:not(.js) .frame-index{display:none}
 @media(max-width:640px){
   .hero .profile-links{column-gap:9px;row-gap:8px}
   .photo-controls button{min-height:40px}
-  .timeline-item:before{left:-8px}
+  .timeline{--step-gap:25px}
 }
 /* Leave room for the wider fallback serif before Newsreader arrives. */
 @media(max-width:374px){
@@ -277,7 +302,8 @@ html:not(.js) .frame-index{display:none}
   .hero .profile-links{column-gap:6px;font-size:.75rem}
   .profile-links>span{display:none}
   .hero .like-button{padding-inline:7px;gap:4px}
-  .photo-controls{gap:2px}
+  .photo-controls{gap:1px}
+  .hero .photo-controls .photo-play{min-width:44px;padding-left:6px}
 }
 @media(prefers-reduced-motion:reduce),(hover:none),(pointer:coarse){
   .motion-tilt{transform:none!important}
@@ -285,7 +311,7 @@ html:not(.js) .frame-index{display:none}
 }
 @media(prefers-reduced-motion:reduce){
   .button:before,.nav-contact:before{display:none}
-  :is(.button,.nav-contact,.text-link,.photo-controls button,.menu-toggle,.paper-reel-play,.back-top):is(:hover,:active,:focus-visible),
+  :is(.button,.nav-contact,.text-link,.photo-controls button,.menu-toggle,.paper-toolbar button,.back-top):is(:hover,:active,:focus-visible),
   :is(.button,.nav-contact,.text-link):is(:hover,:focus-visible) span{transform:none}
 }
 @media print{
