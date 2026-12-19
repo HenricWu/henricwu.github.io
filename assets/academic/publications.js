@@ -24,7 +24,7 @@
   const format = n => String(n).padStart(2,'0');
   let head = 0, stride = 0, width = 0, cardWidth = 0, limit = 0, shown = 1;
   let playing = true, visible = false, holding = false, loopReady = false;
-  let animation = 0, lastTime = 0, position = 0, announced, orderTimer;
+  let animation = 0, lastTime = 0, position = 0, announced;
   const enabled = () => playing && loopReady && !reduced.matches;
 
   // Move each half to the end once it has cleared the left edge. Compensate
@@ -37,12 +37,13 @@
   // Preserve the view when returning native scrolling to the 1…10 order.
   // While both ends are visible, wait until the gesture clears the seam.
   function restoreOrder() {
-    if (!head) return;
+    if (!head || width !== reel.clientWidth) return;
     const x = reel.scrollLeft - (count-head)*stride;
     const left = x < -1 ? x + count*stride : Math.max(0,x);
     if (left > limit+1) return;
     setHead(0);
     reel.scrollLeft = left;
+    position = reel.scrollLeft;
   }
   function tick(time) {
     if (lastTime) {
@@ -170,18 +171,10 @@
   window.addEventListener('blur',release);
   function manualScroll() {
     pause();
+    // Normalize only at the start of an input, never in a delayed scroll
+    // callback that can interrupt a smooth step or race a viewport change.
     restoreOrder();
     reel.classList.remove('is-free');
-  }
-  // A seam shift itself can fire scrollend before the first frame of
-  // a smooth step. Restore only after the whole step has settled.
-  function onScroll() {
-    update();
-    if (!head || enabled() || reel.classList.contains('is-free')) return;
-    clearTimeout(orderTimer);
-    orderTimer = setTimeout(() => {
-      if (!enabled() && !holding && !reel.classList.contains('is-free')) restoreOrder();
-    },120);
   }
   let touch;
   reel.addEventListener('touchstart',event => {
@@ -265,7 +258,7 @@
     if (event.target.closest('.paper-slide')) reel.focus({preventScroll:true});
     move(event.key);
   });
-  reel.addEventListener('scroll',onScroll,{passive:true});
+  reel.addEventListener('scroll',update,{passive:true});
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(reel);
   else window.addEventListener('resize',measure);
   measure();
