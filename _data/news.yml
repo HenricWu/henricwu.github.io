@@ -8,3 +8,9 @@
   accepted: "2026-11-25"
   summary: "We detect small vehicles and pedestrians in full-frame drone images."
   illustration: aerial
+
+- paper: VOGUE
+  accepted: "2026-10-14"
+  venue: "Pattern Recognition"
+  summary: "We use long-term memory to reconnect tracks after occlusion."
+  illustration: memory

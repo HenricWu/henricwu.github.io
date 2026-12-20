@@ -5,6 +5,7 @@
     <pattern id="dots-{{ art }}" width="9" height="9" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r=".8" fill="var(--blue)" opacity=".25"/>
     </pattern>
+    {% if art == 'handoff' or art == 'aerial' %}
     <linearGradient id="view-{{ art }}" x1="0" y1="0" x2="0" y2="1">
       <stop stop-color="var(--blue)" stop-opacity=".45"/>
       <stop offset="1" stop-color="var(--aqua)" stop-opacity=".06"/>
@@ -19,6 +20,7 @@
       </g>
     </g>
     <path id="box-{{ art }}" d="M-19-5v-7h7m24 0h7v7m0 10v7h-7m-24 0h-7V5" stroke="currentColor" stroke-width="2"/>
+    {% endif %}
   </defs>
   <rect x="13" y="7" width="222" height="96" rx="42" fill="url(#dots-{{ art }})"/>
   {% case art %}
@@ -76,6 +78,33 @@
     <circle cy="-5" r="2.1" fill="var(--steel)"/>
     <path d="M0-1v5l-3 5m3-5 3 5m-6-9h6" stroke-width="2.3"/>
     <rect class="news-target" x="-7" y="-10" width="14" height="22" stroke="var(--aqua)" stroke-width="1.6"/>
+  </g>
+  {% when 'memory' %}
+  <defs>
+    <g id="news-walker">
+      <ellipse cy="20" rx="16" ry="2.5" fill="var(--blue)" opacity=".18"/>
+      <path d="M-1 1-4 12l-8 7m12-18 7 8 4 10" stroke="var(--steel)" stroke-width="4.5"/>
+      <path d="M1-10-1 2" stroke="var(--aqua)" stroke-width="9"/>
+      <path d="M-1-10-9-6l-3 7m14-11 5 8 6-1" stroke="var(--aqua)" stroke-width="3.5"/>
+      <circle cx="3" cy="-18" r="5" fill="var(--steel)"/>
+    </g>
+    <path id="news-track-box" d="M-20-16v-12h11m18 0h11v12m0 29v12H9m-18 0h-11V13" stroke="currentColor" stroke-width="2.5"/>
+  </defs>
+  <path d="M12 93h224M28 99h192" stroke="var(--blue)" opacity=".26"/>
+  <path d="M48 72h152" stroke="var(--aqua)" stroke-width="2" stroke-dasharray="3 5"/>
+  <path d="M96 92V41l45-7 11 6v52Z" fill="var(--shell)" stroke="var(--blue)" stroke-opacity=".42"/>
+  <path d="M141 34v58h11V40Z" fill="var(--blue)" opacity=".22"/>
+  <path d="M105 54l26-4m-26 14 26-3m-26 13 26-2m-26 12 26-1" stroke="var(--blue)" stroke-opacity=".24" stroke-width="2"/>
+  <path class="news-route" d="M48 34Q124-6 200 34" pathLength="100" stroke="var(--blue)" stroke-width="2" stroke-dasharray="3 4"/>
+  <g fill="var(--paper)" stroke="var(--blue)" stroke-width="2">
+    <circle cx="84" cy="20" r="3.5"/><circle cx="164" cy="20" r="3.5"/>
+    <circle cx="124" cy="14" r="8"/><circle cx="124" cy="14" r="3" fill="var(--aqua)" stroke="none"/>
+  </g>
+  <g transform="translate(48 66)" color="var(--blue)">
+    <use href="#news-walker"/><use href="#news-track-box"/>
+  </g>
+  <g transform="translate(200 66)" color="var(--aqua)">
+    <use href="#news-walker"/><use class="news-target" href="#news-track-box"/>
   </g>
   {% endcase %}
 </svg>
