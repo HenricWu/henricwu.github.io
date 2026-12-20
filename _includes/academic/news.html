@@ -1,0 +1,24 @@
+{% assign news = site.data.news | sort: 'accepted' | reverse %}
+{% assign public_papers = site.publications | where: 'featured', true %}
+<section class="wrap news-section" id="news" aria-labelledby="news-title">
+  <div class="section-heading">
+    <h2 id="news-title">News<span class="blue">.</span></h2>
+    <a class="text-link" href="{{ '/publications/' | relative_url }}">All publications <span aria-hidden="true">↗</span></a>
+  </div>
+  <ol class="news-list" role="list">
+    {% for event in news %}
+      {% assign paper = public_papers | where: 'project_name', event.paper | first %}
+      {% if paper.status == 'Accepted' or paper.status == 'Published' %}
+      <li class="news-item">
+        <a class="news-link" href="{{ paper.url | relative_url }}">
+          <time datetime="{{ event.accepted }}">{{ event.accepted | date: '%Y.%m.%d' }}</time>
+          <h3><strong>{{ paper.project_name | escape }}</strong> {% if paper.category == 'conferences' %}accepted at <b>{{ paper.short_venue | escape }} {{ paper.display_year }}</b>{% else %}accepted by <b>{{ paper.short_venue | escape }}</b>{% endif %}</h3>
+          <p>{{ event.summary | escape }}</p>
+          {% include academic/news-art.html illustration=event.illustration %}
+          <span class="news-arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+      {% endif %}
+    {% endfor %}
+  </ol>
+</section>

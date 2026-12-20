@@ -1,0 +1,10 @@
+# Use the acceptance date, independent of the preprint and publication dates.
+- paper: ReWorld-Track
+  accepted: "2026-12-17"
+  summary: "We predict when and where a target will enter the next camera’s view."
+  illustration: handoff
+
+- paper: E2Det
+  accepted: "2026-11-25"
+  summary: "We detect small vehicles and pedestrians in full-frame drone images."
+  illustration: aerial

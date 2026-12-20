@@ -18,10 +18,11 @@
   <link rel="stylesheet" href="{{ '/assets/academic/style.css' | relative_url }}?v=publication-align-20261020">
   <link rel="stylesheet" href="{{ '/assets/academic/motion.css' | relative_url }}?v={{ ui_version }}">
   <link rel="stylesheet" href="{{ '/assets/academic/engagement.css' | relative_url }}?v={{ ui_version }}">
-  <link rel="stylesheet" href="{{ '/assets/academic/theme.css' | relative_url }}?v={{ ui_version }}">
+  <link rel="stylesheet" href="{{ '/assets/academic/theme.css' | relative_url }}?v={{ ui_version }}-news">
   <script src="{{ '/assets/academic/site.js' | relative_url }}?v={{ ui_version }}" defer></script>
-  <script src="{{ '/assets/academic/motion.js' | relative_url }}?v={{ ui_version }}" defer></script>
+  <script src="{{ '/assets/academic/motion.js' | relative_url }}?v={{ ui_version }}-news" defer></script>
   {% if page.home %}
+  <link rel="stylesheet" href="{{ '/assets/academic/news.css' | relative_url }}?v=20261220">
   <link rel="stylesheet" href="{{ '/assets/academic/publications.css' | relative_url }}?v={{ ui_version }}">
   <script src="{{ '/assets/academic/publications.js' | relative_url }}?v={{ ui_version }}" defer></script>
   {% endif %}
@@ -34,6 +35,7 @@
       <a class="brand" href="{{ '/' | relative_url }}" aria-label="Haoyang Wu, home"><span class="monogram" aria-hidden="true">hw<span>.</span></span><span class="brand-name">Haoyang Wu<span>COMPUTER VISION RESEARCH</span></span></a>
       <button class="menu-toggle" aria-expanded="false" aria-controls="primary-navigation">Menu <span aria-hidden="true">+</span></button>
       <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
+        <a href="{{ '/' | relative_url }}#news">News</a>
         <a href="{{ '/' | relative_url }}#research">Research</a>
         <a href="{{ '/publications/' | relative_url }}" {% if page.url contains '/publication' %}aria-current="page"{% endif %}>Publications</a>
         <a href="{{ '/' | relative_url }}#experience">Experience</a>

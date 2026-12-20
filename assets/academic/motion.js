@@ -75,7 +75,7 @@
   // and fast scrolling can all bypass the animation without hiding content.
   if ('IntersectionObserver' in window && !reduced.matches) {
     const targets = document.querySelectorAll([
-      '.about-section > *', '.research-heading', '.research-item', '.research-outlook',
+      '.news-item', '.about-section > *', '.research-heading', '.research-item', '.research-outlook',
       '.section-heading', '.paper-reel-shell', '.publication-row', '.experience-section > .section-label', '.timeline-item',
       '.industry-header', '.project-list details', '.teaching-preview > *',
       '.contact-section > *', '.teaching-row', '.detail-figure', '.page-intro', '.detail-meta'

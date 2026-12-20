@@ -1,0 +1,81 @@
+{% comment %}Editorial illustrations. The adjacent text describes each paper independently.{% endcomment %}
+{% assign art = include.illustration %}
+<svg class="news-art" viewBox="0 0 248 112" aria-hidden="true" focusable="false" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <pattern id="dots-{{ art }}" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".8" fill="var(--blue)" opacity=".25"/>
+    </pattern>
+    <linearGradient id="view-{{ art }}" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="var(--blue)" stop-opacity=".45"/>
+      <stop offset="1" stop-color="var(--aqua)" stop-opacity=".06"/>
+    </linearGradient>
+    <g id="car-{{ art }}">
+      <ellipse cx="1" cy="6" rx="14" ry="2" fill="var(--blue)" opacity=".2"/>
+      <path d="M-13 3v-5l4-1 4-5h11l5 5 5 2v5h-29Z" fill="currentColor" stroke="var(--steel)"/>
+      <path d="M-7-3l3-4h3v4Zm8 0v-4h4l4 4Z" fill="var(--glass)"/>
+      <path d="M-12 0h2m23 0h2" stroke="var(--glass)" stroke-width="1.5"/>
+      <g fill="var(--steel)" stroke="var(--glass)" stroke-width=".85">
+        <circle cx="-7" cy="4" r="3"/><circle cx="10" cy="4" r="3"/>
+      </g>
+    </g>
+    <path id="box-{{ art }}" d="M-19-5v-7h7m24 0h7v7m0 10v7h-7m-24 0h-7V5" stroke="currentColor" stroke-width="2"/>
+  </defs>
+  <rect x="13" y="7" width="222" height="96" rx="42" fill="url(#dots-{{ art }})"/>
+  {% case art %}
+  {% when 'handoff' %}
+  <defs>
+    <g id="news-camera">
+      <path d="M-11-1v18m0-5H0l4-7" stroke="var(--steel)" stroke-width="3"/>
+      <g transform="rotate(24 4 0)">
+        <rect x="11" y="-5" width="10" height="10" rx="2" fill="var(--steel)"/>
+        <path d="M-9-7h32l-5 4H-9Z" fill="var(--glass)" stroke="var(--steel)"/>
+        <rect x="-8" y="-3" width="24" height="10" rx="2" fill="var(--shell)" stroke="var(--steel)" stroke-width="1.4"/>
+        <circle cx="11" cy="2" r="1.6" fill="var(--blue)"/>
+      </g>
+    </g>
+  </defs>
+  <path d="M9 88h229M26 95h123m20 0h52" stroke="var(--blue)" opacity=".28"/>
+  <path d="M85 87V40h16V22h21v23h15V33h15v54" fill="var(--shell)" stroke="var(--blue)" stroke-opacity=".25"/>
+  <path d="M107 29v36m8-36v36m30-25v24M92 48v17" stroke="var(--blue)" stroke-width="3" stroke-dasharray="2 7" opacity=".28"/>
+  <path d="M40 24 24 88h88Zm168 0-72 64h88Z" fill="url(#view-handoff)"/>
+  <use href="#news-camera" transform="translate(23 17)"/>
+  <use href="#news-camera" transform="translate(225 17) scale(-1 1)"/>
+  <path class="news-route" d="M66 68C93 16 154 16 181 68" pathLength="100" stroke="var(--blue)" stroke-width="2" stroke-dasharray="3 4"/>
+  <path d="m170 63 11 5 1-12" stroke="var(--blue)" stroke-width="2"/>
+  <g color="var(--blue)" transform="translate(55 80)">
+    <use href="#car-handoff"/><use href="#box-handoff"/>
+  </g>
+  <g color="var(--aqua)" transform="translate(192 80)">
+    <use href="#car-handoff"/><use class="news-target" href="#box-handoff"/>
+  </g>
+  {% when 'aerial' %}
+  <path d="M19 81 175 50l63 27-155 30Z" fill="var(--shell)" stroke="var(--blue)" stroke-opacity=".35"/>
+  <path d="M35 88 190 56l32 14L67 100Z" fill="var(--blue)" opacity=".15"/>
+  <path d="M52 94 207 63" stroke="var(--glass)" stroke-width="2" stroke-dasharray="8 6"/>
+  <path d="m67 36-26 51 67 14 107-33-44-16Z" fill="url(#view-aerial)"/>
+  <path d="m41 87 26-51 148 32M67 36l41 65" stroke="var(--blue)" stroke-dasharray="3 4" stroke-opacity=".55"/>
+  <g transform="translate(67 25)">
+    <path d="M-33-9 38 8m-76-1L33-9M-12 3l-4 9m28-9 4 9" stroke="var(--steel)" stroke-width="3"/>
+    <path d="M-33-9v-5M33-9v-5m-71 21V1m76 6V1" stroke="var(--steel)" stroke-width="4"/>
+    <g stroke="var(--blue)" fill="var(--shell)" stroke-width="1.4">
+      <ellipse cx="-33" cy="-15" rx="15" ry="3"/><ellipse cx="33" cy="-15" rx="15" ry="3"/>
+      <ellipse cx="-38" cy="1" rx="16" ry="3"/><ellipse cx="38" cy="1" rx="16" ry="3"/>
+    </g>
+    <path d="M-20-4 -9-9H9l11 5-8 10h-24Z" fill="var(--glass)" stroke="var(--steel)" stroke-width="1.5"/>
+    <path d="M-18-3h36l-6 8h-24Z" fill="var(--blue)"/>
+    <rect x="-7" y="3" width="14" height="11" rx="3" fill="var(--steel)"/>
+    <circle cy="9" r="3" stroke="var(--glass)" fill="var(--aqua)"/>
+  </g>
+  <g color="var(--blue)" transform="translate(83 79) scale(.75)">
+    <use href="#car-aerial"/><use class="news-target" href="#box-aerial"/>
+  </g>
+  <g color="var(--aqua)" transform="translate(151 76) scale(.85)">
+    <use href="#car-aerial"/><use class="news-target" href="#box-aerial"/>
+  </g>
+  <g transform="translate(183 53)" stroke="var(--steel)">
+    <circle cy="-5" r="2.1" fill="var(--steel)"/>
+    <path d="M0-1v5l-3 5m3-5 3 5m-6-9h6" stroke-width="2.3"/>
+    <rect class="news-target" x="-7" y="-10" width="14" height="22" stroke="var(--aqua)" stroke-width="1.6"/>
+  </g>
+  {% endcase %}
+</svg>

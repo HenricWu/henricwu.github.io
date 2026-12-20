@@ -70,6 +70,7 @@ redirect_from:
 </section>
 </div>
 <div class="affiliation-strip wrap"><span class="affiliation-label">CURRENTLY AT</span><p>Huazhong University of Science and Technology<span>School of Artificial Intelligence and Automation · ISE-CV</span></p><span class="affiliation-mark" aria-hidden="true">HUST</span></div>
+{% include academic/news.html %}
 <section class="section wrap about-section" id="about" aria-labelledby="about-title">
   <div class="section-label"><span>01 / ABOUT</span><h2 id="about-title">A little<br>background.</h2></div>
   <div class="about-content"><p class="lead">I’m a Ph.D. student in Control Science and Engineering at <a href="https://www.hust.edu.cn/" target="_blank" rel="noopener noreferrer">HUST</a>, advised by Prof. <a href="http://faculty.hust.edu.cn/hanshoudong" target="_blank" rel="noopener noreferrer">Shoudong Han</a>.</p><p>My work connects visual perception with temporal continuity: preserving object identities through occlusion and complex interactions, and exploring how multimodal memory and local reasoning can support long-term understanding.</p><p>Previously, I received my M.Eng. from Shanghai Maritime University in 2025 and my B.Eng. from Southwest Petroleum University in 2022. My earlier research focused on maritime remote sensing and visual–AIS data fusion.</p><div class="recognition"><span class="recognition-label">RECOGNITION</span><span>National Scholarship</span><span>Outstanding Graduate of Shanghai</span></div></div>
